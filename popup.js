@@ -1,228 +1,169 @@
 async function loadScript() {
-  let elmTimeoutSelect = document.getElementById('timeout_select')
-  let elmSuspendAll = document.getElementById('suspend_all')
-  let elmCurrentTab = document.getElementById('current_tab')
-  let elmAudibleTab = document.getElementById('audible_tabs')
-  let elmPinnedTab = document.getElementById('pinned_tabs')
-  let elmWhitelistTab = document.getElementById('whitelist_tab')
+  // Cache DOM elements
+  const elmTimeoutSelect = document.getElementById('timeout_select')
+  const elmSuspendAll = document.getElementById('suspend_all')
+  const elmCurrentTab = document.getElementById('current_tab')
+  const elmAudibleTab = document.getElementById('audible_tabs')
+  const elmPinnedTab = document.getElementById('pinned_tabs')
+  const elmWhitelistTab = document.getElementById('whitelist_tab')
+  const elmWhitelistArrow = document.getElementById('whitelist_arrow')
+  const elmWhitelistDiv = document.getElementById('whitelist_div')
 
-  let elmWhitelistArrow = document.getElementById('whitelist_arrow')
-  let elmWhitelistDiv = document.getElementById('whitelist_div')
+  // Set localized UI text
+  setLocalizedText()
 
-  let eAppTitle = document.getElementById('app_title')
-  let eSuspendAfter = document.getElementById('suspend_after')
-  let eDoNotSuspendThis = document.getElementById('do_not_suspend_this')
-  let eAddToWhitelist = document.getElementById('add_to_whitelist')
-  let eIgnoreAudible = document.getElementById('ignore_audible')
-  let eIgnorePinned = document.getElementById('ignore_pinned')
-  let eDisableApp = document.getElementById('disable_app')
-
-  eAppTitle.innerText = browser.i18n.getMessage('appTitle')
-  eSuspendAfter.innerText = browser.i18n.getMessage('suspendAfter')
-  eDoNotSuspendThis.innerText = browser.i18n.getMessage('doNotSuspendThisTab')
-  eAddToWhitelist.innerText = browser.i18n.getMessage('addThisToWhitelist')
-  eIgnoreAudible.innerText = browser.i18n.getMessage('ignoreAudible')
-  eIgnorePinned.innerText = browser.i18n.getMessage('ignorePinned')
-  eDisableApp.innerText = browser.i18n.getMessage('disableTabSuspender')
-
-  let tabArray = await browser.tabs.query({
+  // Get current tab
+  const tabArray = await browser.tabs.query({
     currentWindow: true,
     active: true
   })
-  let currentTabId = tabArray[0].id
-  //console.log('currentTabId', tabArray[0]);
+  const currentTabId = tabArray[0]?.id
+  if (!currentTabId) return
 
-  // whitelist accordion
-  elmWhitelistArrow.addEventListener('click', function (e) {
-    if (elmWhitelistDiv.classList.contains('hidden')) {
-      elmWhitelistArrow.classList.remove('arrow-down')
-      elmWhitelistArrow.classList.add('arrow-up')
-      elmWhitelistDiv.classList.remove('hidden')
+  // Whitelist accordion toggle
+  elmWhitelistArrow.addEventListener('click', () => {
+    elmWhitelistDiv.classList.toggle('hidden')
+    elmWhitelistArrow.classList.toggle('arrow-down')
+    elmWhitelistArrow.classList.toggle('arrow-up')
+  })
+
+  // Whitelist checkbox logic
+  elmWhitelistTab.addEventListener('change', async (e) => {
+    const checked = e.target.checked
+    const { whitelisted = '' } = await browser.storage.local.get('whitelisted')
+    const [{ url }] = await browser.tabs.query({
+      currentWindow: true,
+      active: true
+    })
+    const host = new URL(url).host
+    let hosts = whitelisted.split(';').filter(Boolean)
+    if (checked) {
+      if (!hosts.includes(host)) hosts.push(host)
     } else {
-      elmWhitelistDiv.classList.add('hidden')
-      elmWhitelistArrow.classList.remove('arrow-up')
-      elmWhitelistArrow.classList.add('arrow-down')
+      hosts = hosts.filter((h) => h !== host)
     }
-  })
-
-  elmWhitelistTab.addEventListener('change', function (e) {
-    var elm = e.target
-    //console.log('changed to', elm.value, elm.checked);
-    if (elm.checked == true) {
-      browser.storage.local.get('whitelisted').then(function (i) {
-        if (i) {
-          browser.tabs
-            .query({ currentWindow: true, active: true })
-            .then((tabs) => {
-              let url = tabs[0].url
-              let whitelisted = i.whitelisted || ''
-              //console.log('whl', whitelisted);
-              let host = String(new URL(url).host)
-              if (whitelisted.includes(host)) {
-                //console.log('not adding coz already there');
-                return true
-              }
-              whitelisted = whitelisted + host + ';'
-              //console.log('full ist is', whitelisted);
-              browser.storage.local.set({
-                whitelisted: whitelisted
-              })
-              //console.log('document.URL', url)
-              //console.log(host , 'added in whitelist');
-              //browser.storage.local.set({whitelisted:""})
-            })
-        }
-      })
-    } else {
-      browser.storage.local.get('whitelisted').then(function (i) {
-        if (i) {
-          browser.tabs
-            .query({ currentWindow: true, active: true })
-            .then((tabs) => {
-              let url = tabs[0].url
-              let host = String(new URL(url).host)
-              let whitelisted = i.whitelisted || ''
-              //console.log('before', whitelisted);
-              whitelisted = whitelisted.replace(host + ';', '')
-              browser.storage.local.set({
-                whitelisted: whitelisted
-              })
-              //console.log(host , 'removed from whitelist');
-              //console.log('full ist now', whitelisted);
-            })
-        }
-      })
-    }
-  })
-
-  elmPinnedTab.addEventListener('change', function (e) {
-    var elm = e.target
-    //console.log('changed to', elm.value);
-    let val = 'false'
-    if (elm.checked == true) {
-      val = 'true'
-    }
-    browser.storage.local.set({
-      pinned: val
+    await browser.storage.local.set({
+      whitelisted: hosts.join(';') + (hosts.length ? ';' : '')
     })
   })
 
-  elmAudibleTab.addEventListener('change', function (e) {
-    var elm = e.target
-    //console.log('changed to', elm.value);
-    let val = 'false'
-    if (elm.checked == true) {
-      val = 'true'
-    }
-    browser.storage.local.set({
-      audible: val
+  // Pinned, Audible, Timeout, SuspendAll, CurrentTab event listeners
+  elmPinnedTab.addEventListener('change', (e) =>
+    setStorageFlag('pinned', e.target.checked)
+  )
+  elmAudibleTab.addEventListener('change', (e) =>
+    setStorageFlag('audible', e.target.checked)
+  )
+  elmTimeoutSelect.addEventListener('change', (e) =>
+    browser.storage.local.set({ timeoutCount: e.target.value })
+  )
+  elmSuspendAll.addEventListener('change', (e) =>
+    setStorageFlag('suspendApp', e.target.checked)
+  )
+  elmCurrentTab.addEventListener('change', async (e) => {
+    await browser.sessions.setTabValue(
+      currentTabId,
+      'live',
+      e.target.checked ? '1' : '0'
+    )
+  })
+
+  // Initialize UI state from storage
+  await initializeUIState(
+    currentTabId,
+    elmTimeoutSelect,
+    elmSuspendAll,
+    elmAudibleTab,
+    elmPinnedTab,
+    elmCurrentTab,
+    elmWhitelistTab,
+    elmWhitelistDiv
+  )
+}
+
+function setLocalizedText() {
+  const ids = [
+    ['app_title', 'appTitle'],
+    ['suspend_after', 'suspendAfter'],
+    ['do_not_suspend_this', 'doNotSuspendThisTab'],
+    ['add_to_whitelist', 'addThisToWhitelist'],
+    ['ignore_audible', 'ignoreAudible'],
+    ['ignore_pinned', 'ignorePinned'],
+    ['disable_app', 'disableTabSuspender']
+  ]
+  ids.forEach(([domId, msgId]) => {
+    const el = document.getElementById(domId)
+    if (el) el.innerText = browser.i18n.getMessage(msgId)
+  })
+}
+
+function setStorageFlag(key, checked) {
+  browser.storage.local.set({ [key]: checked ? 'true' : 'false' })
+}
+
+async function initializeUIState(
+  currentTabId,
+  elmTimeoutSelect,
+  elmSuspendAll,
+  elmAudibleTab,
+  elmPinnedTab,
+  elmCurrentTab,
+  elmWhitelistTab,
+  elmWhitelistDiv
+) {
+  const [whitelistedObj, timeoutObj, suspendObj, audibleObj, pinnedObj] =
+    await Promise.all([
+      browser.storage.local.get('whitelisted'),
+      browser.storage.local.get('timeoutCount'),
+      browser.storage.local.get('suspendApp'),
+      browser.storage.local.get('audible'),
+      browser.storage.local.get('pinned')
+    ])
+  // Whitelist UI
+  const whitelisted = whitelistedObj.whitelisted || ''
+  elmWhitelistDiv.innerHTML = getWhitelistDivContents(whitelisted)
+  const [{ url }] = await browser.tabs.query({
+    currentWindow: true,
+    active: true
+  })
+  const host = new URL(url).host
+  elmWhitelistTab.checked = whitelisted.split(';').includes(host)
+  setTimeout(addClickOnWhitelistDelete, 50, elmWhitelistDiv)
+  // Timeout
+  if (timeoutObj.timeoutCount) elmTimeoutSelect.value = timeoutObj.timeoutCount
+  // Suspend all
+  if (suspendObj.suspendApp)
+    elmSuspendAll.checked = suspendObj.suspendApp === 'true'
+  // Audible
+  if (audibleObj.audible) elmAudibleTab.checked = audibleObj.audible === 'true'
+  // Pinned
+  if (pinnedObj.pinned) elmPinnedTab.checked = pinnedObj.pinned === 'true'
+  // Current tab live
+  const liveVal = await getTabValue(currentTabId, 'live')
+  elmCurrentTab.checked = liveVal === '1'
+}
+
+function addClickOnWhitelistDelete(elmWhitelistDiv) {
+  const elements = elmWhitelistDiv.getElementsByClassName('whitelist-del-icon')
+  Array.from(elements).forEach((element) => {
+    element.addEventListener('click', async (e) => {
+      const host = e.target.getAttribute('data-host')
+      if (host && host.trim()) {
+        const { whitelisted = '' } = await browser.storage.local.get(
+          'whitelisted'
+        )
+        let hosts = whitelisted.split(';').filter(Boolean)
+        hosts = hosts.filter((h) => h !== host.trim())
+        await browser.storage.local.set({
+          whitelisted: hosts.join(';') + (hosts.length ? ';' : '')
+        })
+        elmWhitelistDiv.innerHTML = getWhitelistDivContents(
+          hosts.join(';') + (hosts.length ? ';' : '')
+        )
+        setTimeout(addClickOnWhitelistDelete, 100, elmWhitelistDiv)
+      }
     })
   })
-
-  elmTimeoutSelect.addEventListener('change', function (e) {
-    var elm = e.target
-    //console.log('changed to', elm.value);
-    browser.storage.local.set({
-      timeoutCount: elm.value
-    })
-  })
-
-  elmCurrentTab.addEventListener('change', async function (e) {
-    var elm = e.target
-    if (elm.checked == true) {
-      browser.sessions.setTabValue(currentTabId, 'live', '1')
-      //console.log('setting tab session key live to 1');
-    } else {
-      browser.sessions.setTabValue(currentTabId, 'live', '0')
-      //console.log('setting tab session key live to 0');
-    }
-  })
-
-  elmSuspendAll.addEventListener('change', function (e) {
-    var elm = e.target
-    //console.log('changed to', elm.value);
-    let val = 'false'
-    if (elm.checked == true) {
-      val = 'true'
-    }
-    //console.log('elm.checked', elm.checked)
-    //console.log('sending suspend app val', val)
-    browser.storage.local.set({
-      suspendApp: val
-    })
-  })
-
-  browser.storage.local.get('whitelisted').then(function (i) {
-    //console.log('ii', i)
-    if (i && i.whitelisted) {
-      //console.log('full ist', i.whitelisted);
-      elmWhitelistDiv.innerHTML = getWhitelistDivContents(i.whitelisted)
-      browser.tabs.query({ currentWindow: true, active: true }).then((tabs) => {
-        let url = tabs[0].url
-        let host = String(new URL(url).host)
-        if (i.whitelisted.includes(host)) {
-          elmWhitelistTab.checked = true
-          //console.log('tab is whitelisted', i.whitelisted);
-        }
-      })
-      setTimeout(addClickOnWhitelistDelete, 50)
-    }
-  })
-
-  browser.storage.local.get('timeoutCount').then(function (i) {
-    //console.log('ii', i)
-    if (i && i.timeoutCount) {
-      elmTimeoutSelect.value = i.timeoutCount
-    }
-  })
-
-  browser.storage.local.get('suspendApp').then(function (i) {
-    if (i && i.suspendApp) {
-      elmSuspendAll.checked = i.suspendApp == 'true' ? true : false
-    }
-  })
-
-  browser.storage.local.get('audible').then(function (i) {
-    if (i && i.audible) {
-      elmAudibleTab.checked = i.audible == 'true' ? true : false
-    }
-  })
-
-  browser.storage.local.get('pinned').then(function (i) {
-    if (i && i.pinned) {
-      elmPinnedTab.checked = i.pinned == 'true' ? true : false
-    }
-  })
-
-  let liveVal = await getTabValue(currentTabId, 'live')
-  //console.log('current tab is live', liveVal);
-  if (liveVal == '1') {
-    elmCurrentTab.checked = true
-  }
-
-  function onWhitelistDelete(e) {
-    let host = e.target.getAttribute('data-host')
-    if (host && host.trim()) {
-      browser.storage.local.get('whitelisted').then(function (i) {
-        //console.log('ii', i)
-        if (i && i.whitelisted && i.whitelisted.includes(host.trim() + ';')) {
-          let whitelisted = i.whitelisted.replace(host.trim() + ';', '')
-          browser.storage.local.set({
-            whitelisted: whitelisted
-          })
-          elmWhitelistDiv.innerHTML = getWhitelistDivContents(whitelisted)
-          setTimeout(addClickOnWhitelistDelete, 100)
-        }
-      })
-    }
-  }
-
-  function addClickOnWhitelistDelete() {
-    let elements = document.getElementsByClassName('whitelist-del-icon')
-    Array.from(elements).forEach(function (element) {
-      element.addEventListener('click', onWhitelistDelete)
-    })
-  }
 }
 
 async function getTabValue(tabId, key) {
@@ -234,14 +175,7 @@ function getWhitelistDivContents(whitelist) {
   if (whitelist) {
     const hosts = whitelist.split(';').filter((i) => i.trim())
     for (let i = 0; i < hosts.length; i++) {
-      content += `<li>
-										<span class="whitelist-item-title">${hosts[i]}</span>
-										<span data-host="${hosts[i]}" style="float:right" class="whitelist-del-icon" >
-											<svg data-host="${hosts[i]}" width="12" height="12" viewBox="0 0 12 12" fill="none" class="" name="Delete">
-												<path data-host="${hosts[i]}" d="M1.5 7v3.5c0 .825.675 1.5 1.5 1.5h6c.825 0 1.5-.675 1.5-1.5V7h-9zM9 3V2 1a1 1 0 00-1-1H4a1 1 0 00-1 1v2H0v2h12V3H9zM7 3H5V2h2v1z" fill="#718096"></path>
-											</svg>
-										</span>
-									</li>`
+      content += `<li><span class="whitelist-item-title">${hosts[i]}</span><span data-host="${hosts[i]}" style="float:right" class="whitelist-del-icon" ><svg data-host="${hosts[i]}" width="12" height="12" viewBox="0 0 12 12" fill="none" class="" name="Delete"><path data-host="${hosts[i]}" d="M1.5 7v3.5c0 .825.675 1.5 1.5 1.5h6c.825 0 1.5-.675 1.5-1.5V7h-9zM9 3V2 1a1 1 0 00-1-1H4a1 1 0 00-1 1v2H0v2h12V3H9zM7 3H5V2h2v1z" fill="#718096"></path></svg></span></li>`
     }
   }
   content += '</ul>'

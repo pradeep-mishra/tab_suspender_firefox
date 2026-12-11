@@ -1,183 +1,153 @@
+// Global state for tab management and settings
 let tabs = {}
-let timeoutCount = 300000
+let timeoutCount = 300000 // Default: 5 minutes
 let suspendApp = 'false'
 let audible = 'false'
 let pinned = 'false'
 let whitelisted = ''
 
-async function loadScript() {
-  //var themeInfo = await browser.theme.getCurrent();
-  //console.log('themeInfo', themeInfo)
-  //let activeTab = await getCurrentTabId();
-  //console.log('activeTab', activeTab)
-  let currentWindow = await browser.windows.getLastFocused()
-  /*
-		browser.theme.update({
-			colors: {
-				frame: '#fff',
-				backgroundtext: '#000',
-			}
-		});
-	*/
-
-  browser.storage.onChanged.addListener(function (i) {
-    if (i.timeoutCount) {
-      //console.log('timecount changed');
-      timeoutCount = Number(i.timeoutCount.newValue)
-    } else if (i.suspendApp) {
-      //console.log('i.suspendApp', i.suspendApp)
-      suspendApp = i.suspendApp.newValue == 'true' ? 'true' : 'false'
-      //console.log('suspendApp', suspendApp);
-    } else if (i.audible) {
-      audible = i.audible.newValue == 'true' ? 'true' : 'false'
-    } else if (i.pinned) {
-      pinned = i.pinned.newValue == 'true' ? 'true' : 'false'
-    } else if (i.whitelisted) {
-      whitelisted = i.whitelisted.newValue
-      //console.log('whitelisted list updated', whitelisted)
-    }
-  })
-
-  browser.storage.local.get('whitelisted').then(function (i) {
-    if (i && i.whitelisted) {
-      whitelisted = i.whitelisted
-      //console.log('whiteliested', whitelisted)
-    }
-  })
-
-  browser.storage.local.get('timeoutCount').then(async function (i) {
-    if (i && i.timeoutCount) {
-      //console.log('timecount changed');
-      timeoutCount = Number(i.timeoutCount)
-    }
-    var tabs = await browser.tabs.query({})
-    tabs.forEach(async (tab) => {
-      //console.log('tab.id', tab.id)
-      if (!tabs[tab.id]) {
-        tabs[tab.id] = {}
-      }
-      tabs[tab.id].tab = {
-        id: tab.id,
-        pinned: tab.pinned,
-        audible: tab.audible
-      }
-      if (tab.active == true) {
-        return true
-      }
-      //console.log('tabs[tab.id].tab', tabs[tab.id].tab)
-      setDiscardTimer(tab.id, tab.id)
-    })
-  })
-
-  browser.storage.local.get('suspendApp').then(function (i) {
-    if (i && i.suspendApp) {
-      //console.log('timecount changed');
-      suspendApp = i.suspendApp == 'true' ? 'true' : 'false'
-    }
-  })
-
-  browser.storage.local.get('audible').then(function (i) {
-    if (i && i.audible) {
-      //console.log('timecount changed');
-      audible = i.audible == 'true' ? 'true' : 'false'
-    }
-  })
-
-  browser.storage.local.get('pinned').then(function (i) {
-    if (i && i.pinned) {
-      pinned = i.pinned == 'true' ? 'true' : 'false'
-    }
-  })
-
-  browser.tabs.onCreated.addListener(function (tab) {
-    //console.log('added tab', tab.id);
-    if (!tabs[tab.id]) {
-      tabs[tab.id] = {}
-    }
-    tabs[tab.id].tab = tab
-  })
-
-  browser.tabs.onRemoved.addListener(function (tabId) {
-    if (tabs[tabId] && tabs[tabId].timeout) {
-      try {
-        clearTimeout(tabs[tabId].timeout)
-      } catch (e) {}
-    }
-    tabs[tabId] = {}
-    //console.log('removed tabId', tabId);
-  })
-
-  browser.tabs.onActivated.addListener(async function (tab) {
-    //tabs[i] = null;
-    //console.log('activated tab', tab.tabId);
-    setDiscardTimer(tab.tabId, tab.previousTabId)
-  })
+// --- Utility Functions ---
+function updateSettingFromStorage(change) {
+  if (change.timeoutCount) {
+    timeoutCount = Number(change.timeoutCount.newValue)
+  } else if (change.suspendApp) {
+    suspendApp = change.suspendApp.newValue === 'true' ? 'true' : 'false'
+  } else if (change.audible) {
+    audible = change.audible.newValue === 'true' ? 'true' : 'false'
+  } else if (change.pinned) {
+    pinned = change.pinned.newValue === 'true' ? 'true' : 'false'
+  } else if (change.whitelisted) {
+    whitelisted = change.whitelisted.newValue
+  }
 }
 
-async function setDiscardTimer(tabId, previousTabId) {
+async function initializeSettings() {
+  const storage = browser.storage.local
+  const keys = [
+    'whitelisted',
+    'timeoutCount',
+    'suspendApp',
+    'audible',
+    'pinned'
+  ]
+  for (const key of keys) {
+    await storage.get(key).then((result) => {
+      if (result && result[key] !== undefined) {
+        switch (key) {
+          case 'timeoutCount':
+            timeoutCount = Number(result[key])
+            break
+          case 'suspendApp':
+            suspendApp = result[key] === 'true' ? 'true' : 'false'
+            break
+          case 'audible':
+            audible = result[key] === 'true' ? 'true' : 'false'
+            break
+          case 'pinned':
+            pinned = result[key] === 'true' ? 'true' : 'false'
+            break
+          case 'whitelisted':
+            whitelisted = result[key]
+            break
+        }
+      }
+    })
+  }
+}
+
+function clearTabTimeout(tabId) {
   if (tabs[tabId] && tabs[tabId].timeout) {
     try {
       clearTimeout(tabs[tabId].timeout)
     } catch (e) {}
     tabs[tabId].timeout = null
   }
+}
 
-  if (suspendApp == 'true') {
-    return true
+// --- Main Logic ---
+async function loadScript() {
+  await initializeSettings()
+
+  browser.storage.onChanged.addListener(updateSettingFromStorage)
+
+  // Initialize all tabs and set discard timers
+  browser.storage.local.get('timeoutCount').then(async function () {
+    const allTabs = await browser.tabs.query({})
+    // Use for...of instead of forEach with async
+    for (const tab of allTabs) {
+      if (!tabs[tab.id]) tabs[tab.id] = {}
+      tabs[tab.id].tab = {
+        id: tab.id,
+        pinned: tab.pinned,
+        audible: tab.audible
+      }
+      if (!tab.active) {
+        await setDiscardTimer(tab.id, tab.id)
+      }
+    }
+  })
+
+  // Listen for tab events
+  browser.tabs.onCreated.addListener((tab) => {
+    if (!tabs[tab.id]) tabs[tab.id] = {}
+    tabs[tab.id].tab = tab
+  })
+
+  browser.tabs.onRemoved.addListener((tabId) => {
+    clearTabTimeout(tabId)
+    tabs[tabId] = {}
+  })
+
+  browser.tabs.onActivated.addListener(async (tab) => {
+    setDiscardTimer(tab.tabId, tab.previousTabId)
+  })
+}
+
+async function setDiscardTimer(tabId, previousTabId) {
+  clearTabTimeout(tabId)
+  if (suspendApp === 'true') return true
+  if (!previousTabId) return
+
+  let isLive
+  try {
+    isLive = await getTabValue(previousTabId, 'live')
+  } catch (e) {
+    // Defensive: session may not exist
+    return
   }
+  if (isLive === '1') return true
 
-  if (previousTabId) {
-    let isLive = await getTabValue(previousTabId, 'live')
-    if (isLive == '1') {
-      return true
-    }
-
-    let tabInfo = await browser.tabs.get(previousTabId)
-    //console.log('previousTabId', previousTabId)
-    //console.log('tabInfo', tabInfo)
-    //console.log('pinned', pinned, tabInfo.pinned);
-    //console.log('audible', audible, tabInfo.audible);
-
-    if (audible == 'true' && tabInfo && tabInfo.audible) {
-      //console.log('tab is audible so cannot be discarded');
-      return true
-    }
-    if (pinned == 'true' && tabInfo && tabInfo.pinned) {
-      //console.log('tab is pinned so cannot be discarded');
-      return true
-    }
-
-    let url = tabInfo.url
-    //console.log('url', url);
-    let host = String(new URL(url).host)
-    //console.log('thisHost', host,whitelisted);
-    if (whitelisted && whitelisted.includes(host)) {
-      //console.log('tab is whitelisted so cannot be discarded');
-      return true
-    }
-
-    if (!tabs[previousTabId]) {
-      tabs[previousTabId] = {}
-    }
-    tabs[previousTabId].timeout = setTimeout(
-      async function (tId) {
-        if (suspendApp == 'true') {
-          return true
-        }
-        //console.log('suspened tab', host);
-        browser.tabs.discard(tId)
-      },
-      timeoutCount,
-      previousTabId
-    )
+  let tabInfo
+  try {
+    tabInfo = await browser.tabs.get(previousTabId)
+  } catch (e) {
+    return
   }
+  if (audible === 'true' && tabInfo.audible) return true
+  if (pinned === 'true' && tabInfo.pinned) return true
+
+  let host = ''
+  try {
+    host = String(new URL(tabInfo.url).host)
+  } catch (e) {}
+  // Use delimiter to avoid partial matches in whitelist
+  if (whitelisted && whitelisted.split(';').includes(host)) return true
+
+  if (!tabs[previousTabId]) tabs[previousTabId] = {}
+  tabs[previousTabId].timeout = setTimeout(
+    async function (tId) {
+      if (suspendApp === 'true') return true
+      try {
+        await browser.tabs.discard(tId)
+      } catch (e) {}
+    },
+    timeoutCount,
+    previousTabId
+  )
 }
 
 async function getCurrentTabId() {
-  let tabArray = await browser.tabs.query({
-    currentWindow: true,
-    active: true
-  })
+  let tabArray = await browser.tabs.query({ currentWindow: true, active: true })
   return tabArray[0].id
 }
 
@@ -185,4 +155,5 @@ async function getTabValue(tabId, key) {
   return await browser.sessions.getTabValue(tabId, key)
 }
 
+// Initialize extension
 loadScript()
