@@ -1,0 +1,168 @@
+{
+  "appTitle": {
+    "message": "New Tab Suspender"
+  },
+  "appDescription": {
+    "message": "Suspend les onglets inactifs avec l'API native du navigateur pour économiser la mémoire."
+  },
+  "on": {
+    "message": "Activé"
+  },
+  "off": {
+    "message": "Désactivé"
+  },
+  "toggleApp": {
+    "message": "Suspendre les onglets inactifs"
+  },
+  "thisTab": {
+    "message": "Cet onglet"
+  },
+  "allTabs": {
+    "message": "Tous les onglets"
+  },
+  "suspendNow": {
+    "message": "Suspendre"
+  },
+  "keepAwake": {
+    "message": "Garder cet onglet actif"
+  },
+  "neverSuspendHost": {
+    "message": "Ne jamais suspendre $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "suspendAfter": {
+    "message": "Suspendre après"
+  },
+  "skipPinned": {
+    "message": "Ignorer les onglets épinglés"
+  },
+  "skipAudible": {
+    "message": "Ignorer les onglets qui jouent du son"
+  },
+  "whitelist": {
+    "message": "Liste blanche"
+  },
+  "siteCountOne": {
+    "message": "1 site"
+  },
+  "siteCountMany": {
+    "message": "$COUNT$ sites",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "back": {
+    "message": "Retour"
+  },
+  "whitelistInputLabel": {
+    "message": "Rechercher ou ajouter un site"
+  },
+  "whitelistPlaceholder": {
+    "message": "Rechercher ou ajouter, ex. *.google.com"
+  },
+  "add": {
+    "message": "Ajouter"
+  },
+  "removeHost": {
+    "message": "Retirer $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "whitelistHint": {
+    "message": "Les sites de cette liste ne sont jamais suspendus. Utilisez *.example.com pour inclure les sous-domaines."
+  },
+  "whitelistEmpty": {
+    "message": "Aucun site. Ajoutez-en un ci-dessus ou activez « Ne jamais suspendre » depuis un onglet."
+  },
+  "whitelistNoMatch": {
+    "message": "Aucun site correspondant."
+  },
+  "whitelistNoMatchAdd": {
+    "message": "Aucun résultat. Appuyez sur Ajouter pour ajouter $HOST$.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusPaused": {
+    "message": "En pause. Aucun onglet ne sera suspendu."
+  },
+  "statusRestricted": {
+    "message": "Les pages du navigateur ne peuvent pas être suspendues."
+  },
+  "statusKeepAwake": {
+    "message": "Maintenu actif. Cet onglet ne sera pas suspendu."
+  },
+  "statusWhitelisted": {
+    "message": "Dans la liste blanche. Ce site ne sera pas suspendu."
+  },
+  "statusPinned": {
+    "message": "Onglet épinglé. Ignoré."
+  },
+  "statusAudible": {
+    "message": "Lecture audio. Ignoré pendant la lecture."
+  },
+  "statusWillSuspend": {
+    "message": "Suspendu $TIME$ après l'avoir quitté.",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusSuspending": {
+    "message": "Suspension. Retour à votre dernier onglet..."
+  },
+  "statusOnlyTab": {
+    "message": "Seul onglet de la fenêtre. Ouvrez-en un autre d'abord."
+  },
+  "statusSuspendFailed": {
+    "message": "Impossible de suspendre cet onglet."
+  },
+  "timeout_30s": {
+    "message": "30 secondes"
+  },
+  "timeout_1m": {
+    "message": "1 minute"
+  },
+  "timeout_2m": {
+    "message": "2 minutes"
+  },
+  "timeout_3m": {
+    "message": "3 minutes"
+  },
+  "timeout_5m": {
+    "message": "5 minutes"
+  },
+  "timeout_10m": {
+    "message": "10 minutes"
+  },
+  "timeout_15m": {
+    "message": "15 minutes"
+  },
+  "timeout_20m": {
+    "message": "20 minutes"
+  },
+  "timeout_30m": {
+    "message": "30 minutes"
+  },
+  "timeout_1h": {
+    "message": "1 heure"
+  },
+  "timeout_2h": {
+    "message": "2 heures"
+  },
+  "timeout_5h": {
+    "message": "5 heures"
+  }
+}

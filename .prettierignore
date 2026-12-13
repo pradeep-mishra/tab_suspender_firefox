@@ -1,0 +1,4 @@
+.output/
+.wxt/
+pnpm-lock.yaml
+public/_locales/

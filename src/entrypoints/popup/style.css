@@ -1,0 +1,97 @@
+@import 'tailwindcss';
+
+/* Brand scale built around the icon's orange (#FF7200 = 500). */
+@theme {
+  --color-brand-50: #fff4eb;
+  --color-brand-100: #ffe4cc;
+  --color-brand-200: #ffc799;
+  --color-brand-300: #ffa866;
+  --color-brand-400: #ff8c33;
+  --color-brand-500: #ff7200;
+  --color-brand-600: #e05f00;
+  --color-brand-700: #b84c00;
+  --color-brand-800: #8f3b00;
+  --color-brand-900: #6b2c00;
+  --color-brand-950: #3d1900;
+}
+
+@layer base {
+  body {
+    @apply w-[360px] bg-zinc-100 font-sans text-[13px] text-zinc-900 antialiased dark:bg-zinc-900 dark:text-zinc-100;
+  }
+  button:not(:disabled),
+  select {
+    @apply cursor-pointer;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+}
+
+@utility surface {
+  @apply border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800;
+}
+
+@utility card {
+  @apply surface flex flex-col gap-2.5 rounded-xl border p-3;
+}
+
+@utility section-label {
+  @apply text-[11px] font-semibold tracking-wider text-zinc-600 uppercase dark:text-zinc-400;
+}
+
+@utility muted {
+  @apply text-zinc-600 dark:text-zinc-400;
+}
+
+@utility row {
+  @apply flex h-9 items-center justify-between gap-3;
+}
+
+@utility btn {
+  @apply surface flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold disabled:opacity-45;
+}
+
+@utility btn-primary {
+  @apply h-9 rounded-lg bg-brand-500 px-3.5 font-semibold text-zinc-900 hover:bg-brand-400 disabled:opacity-45;
+}
+
+@utility icon-btn {
+  @apply flex size-8 items-center justify-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-700;
+}
+
+@utility field {
+  @apply surface h-9 rounded-lg border px-2.5;
+}
+
+@utility site-icon {
+  @apply flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 font-semibold dark:bg-zinc-700;
+}
+
+/* <button role="switch" aria-checked>: the knob is ::before. */
+@utility switch {
+  @apply flex h-6 w-10 shrink-0 items-center rounded-full bg-zinc-300 p-0.5 transition-colors disabled:opacity-45 aria-checked:bg-brand-500 dark:bg-zinc-600 dark:aria-checked:bg-brand-500;
+
+  &::before {
+    content: '';
+    @apply size-5 rounded-full bg-white shadow transition-transform;
+  }
+  &[aria-checked='true']::before {
+    @apply translate-x-4;
+  }
+}
+
+/* Status line under the current tab; tone set via data-tone. */
+@utility status {
+  @apply flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium;
+
+  &[data-tone='accent'] {
+    @apply bg-brand-50 text-brand-800 dark:bg-brand-950 dark:text-brand-200;
+  }
+  &[data-tone='ok'] {
+    @apply bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300;
+  }
+  &[data-tone='neutral'] {
+    @apply bg-zinc-100 text-zinc-700 dark:bg-zinc-700/50 dark:text-zinc-300;
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "appTitle": {
+    "message": "New Tab Suspender"
+  },
+  "appDescription": {
+    "message": "मेमोरी बचाने के लिए ब्राउज़र के नेटिव API से निष्क्रिय टैब निलंबित करता है।"
+  },
+  "on": {
+    "message": "चालू"
+  },
+  "off": {
+    "message": "बंद"
+  },
+  "toggleApp": {
+    "message": "निष्क्रिय टैब निलंबित करें"
+  },
+  "thisTab": {
+    "message": "यह टैब"
+  },
+  "allTabs": {
+    "message": "सभी टैब"
+  },
+  "suspendNow": {
+    "message": "अभी निलंबित करें"
+  },
+  "keepAwake": {
+    "message": "इस टैब को सक्रिय रखें"
+  },
+  "neverSuspendHost": {
+    "message": "$HOST$ को कभी निलंबित न करें",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "suspendAfter": {
+    "message": "इतने समय बाद निलंबित करें"
+  },
+  "skipPinned": {
+    "message": "पिन किए गए टैब छोड़ें"
+  },
+  "skipAudible": {
+    "message": "ऑडियो चला रहे टैब छोड़ें"
+  },
+  "whitelist": {
+    "message": "व्हाइटलिस्ट"
+  },
+  "siteCountOne": {
+    "message": "1 साइट"
+  },
+  "siteCountMany": {
+    "message": "$COUNT$ साइटें",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "back": {
+    "message": "वापस"
+  },
+  "whitelistInputLabel": {
+    "message": "साइट खोजें या जोड़ें"
+  },
+  "whitelistPlaceholder": {
+    "message": "खोजें या जोड़ें, जैसे *.google.com"
+  },
+  "add": {
+    "message": "जोड़ें"
+  },
+  "removeHost": {
+    "message": "$HOST$ हटाएँ",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "whitelistHint": {
+    "message": "यहाँ की साइटें कभी निलंबित नहीं होतीं। सबडोमेन शामिल करने के लिए *.example.com लिखें।"
+  },
+  "whitelistEmpty": {
+    "message": "अभी कोई साइट नहीं। ऊपर जोड़ें, या किसी टैब से \"कभी निलंबित न करें\" चालू करें।"
+  },
+  "whitelistNoMatch": {
+    "message": "कोई मिलती साइट नहीं।"
+  },
+  "whitelistNoMatchAdd": {
+    "message": "कोई मेल नहीं। $HOST$ जोड़ने के लिए \"जोड़ें\" दबाएँ।",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusPaused": {
+    "message": "रुका हुआ। कोई टैब निलंबित नहीं होगा।"
+  },
+  "statusRestricted": {
+    "message": "ब्राउज़र पेज निलंबित नहीं हो सकते।"
+  },
+  "statusKeepAwake": {
+    "message": "सक्रिय रखा गया। यह टैब निलंबित नहीं होगा।"
+  },
+  "statusWhitelisted": {
+    "message": "व्हाइटलिस्ट में। यह साइट निलंबित नहीं होगी।"
+  },
+  "statusPinned": {
+    "message": "पिन किया गया टैब। छोड़ा गया।"
+  },
+  "statusAudible": {
+    "message": "ऑडियो चल रहा है। चलने तक छोड़ा गया।"
+  },
+  "statusWillSuspend": {
+    "message": "छोड़ने के $TIME$ बाद निलंबित होगा।",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusSuspending": {
+    "message": "निलंबित हो रहा है। पिछले टैब पर जा रहे हैं..."
+  },
+  "statusOnlyTab": {
+    "message": "इस विंडो में यही एक टैब है। पहले दूसरा टैब खोलें।"
+  },
+  "statusSuspendFailed": {
+    "message": "यह टैब निलंबित नहीं हो सका।"
+  },
+  "timeout_30s": {
+    "message": "30 सेकंड"
+  },
+  "timeout_1m": {
+    "message": "1 मिनट"
+  },
+  "timeout_2m": {
+    "message": "2 मिनट"
+  },
+  "timeout_3m": {
+    "message": "3 मिनट"
+  },
+  "timeout_5m": {
+    "message": "5 मिनट"
+  },
+  "timeout_10m": {
+    "message": "10 मिनट"
+  },
+  "timeout_15m": {
+    "message": "15 मिनट"
+  },
+  "timeout_20m": {
+    "message": "20 मिनट"
+  },
+  "timeout_30m": {
+    "message": "30 मिनट"
+  },
+  "timeout_1h": {
+    "message": "1 घंटा"
+  },
+  "timeout_2h": {
+    "message": "2 घंटे"
+  },
+  "timeout_5h": {
+    "message": "5 घंटे"
+  }
+}
