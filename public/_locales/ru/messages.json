@@ -164,5 +164,20 @@
   },
   "timeout_5h": {
     "message": "5 ч"
+  },
+  "timeout_8h": {
+    "message": "8 ч"
+  },
+  "timeout_12h": {
+    "message": "12 ч"
+  },
+  "timeout_1d": {
+    "message": "1 день"
+  },
+  "timeout_3d": {
+    "message": "3 дня"
+  },
+  "timeout_7d": {
+    "message": "7 дней"
   }
 }

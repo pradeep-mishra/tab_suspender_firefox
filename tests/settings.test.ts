@@ -37,6 +37,12 @@ describe('normalizeTimeout', () => {
     expect(normalizeTimeout(NaN)).toBe(300_000)
     expect(normalizeTimeout(-1)).toBe(300_000)
   })
+
+  it('keeps the long options and caps at 7 days', () => {
+    expect(normalizeTimeout(8 * 3_600_000)).toBe(8 * 3_600_000)
+    expect(normalizeTimeout(86_400_000)).toBe(86_400_000)
+    expect(normalizeTimeout(30 * 86_400_000)).toBe(7 * 86_400_000)
+  })
 })
 
 describe('migrateLegacySettings', () => {

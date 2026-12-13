@@ -164,5 +164,20 @@
   },
   "timeout_5h": {
     "message": "5 घंटे"
+  },
+  "timeout_8h": {
+    "message": "8 घंटे"
+  },
+  "timeout_12h": {
+    "message": "12 घंटे"
+  },
+  "timeout_1d": {
+    "message": "1 दिन"
+  },
+  "timeout_3d": {
+    "message": "3 दिन"
+  },
+  "timeout_7d": {
+    "message": "7 दिन"
   }
 }
