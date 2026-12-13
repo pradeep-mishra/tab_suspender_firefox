@@ -8,6 +8,7 @@ export interface TimeoutOption {
 const SECOND = 1000
 const MINUTE = 60 * SECOND
 const HOUR = 60 * MINUTE
+const DAY = 24 * HOUR
 
 /**
  * Choices offered in the popup. 30 seconds is the floor: Chrome's MV3 alarms
@@ -25,7 +26,12 @@ export const TIMEOUT_OPTIONS: readonly TimeoutOption[] = [
   { ms: 30 * MINUTE, label: 'timeout_30m' },
   { ms: 1 * HOUR, label: 'timeout_1h' },
   { ms: 2 * HOUR, label: 'timeout_2h' },
-  { ms: 5 * HOUR, label: 'timeout_5h' }
+  { ms: 5 * HOUR, label: 'timeout_5h' },
+  { ms: 8 * HOUR, label: 'timeout_8h' },
+  { ms: 12 * HOUR, label: 'timeout_12h' },
+  { ms: 1 * DAY, label: 'timeout_1d' },
+  { ms: 3 * DAY, label: 'timeout_3d' },
+  { ms: 7 * DAY, label: 'timeout_7d' }
 ]
 
 export const DEFAULT_TIMEOUT_MS = 5 * MINUTE

@@ -3,7 +3,7 @@
 A lightweight extension that suspends inactive tabs using the browser's native
 discard API, for **Firefox** and **Chrome** from one TypeScript codebase.
 
-- Suspends background tabs after a chosen idle time (30 seconds to 5 hours)
+- Suspends background tabs after a chosen idle time (30 seconds to 7 days)
 - "Suspend now" for the current tab
 - Keep a single tab awake, or whitelist sites (`example.com`, `*.example.com`)
 - Optionally skip pinned tabs and tabs playing audio
