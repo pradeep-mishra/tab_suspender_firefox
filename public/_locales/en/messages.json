@@ -1,0 +1,183 @@
+{
+  "appTitle": {
+    "message": "New Tab Suspender"
+  },
+  "appDescription": {
+    "message": "Suspends inactive tabs with the browser's native discard API to save memory."
+  },
+  "on": {
+    "message": "On"
+  },
+  "off": {
+    "message": "Off"
+  },
+  "toggleApp": {
+    "message": "Suspend inactive tabs"
+  },
+  "thisTab": {
+    "message": "This tab"
+  },
+  "allTabs": {
+    "message": "All tabs"
+  },
+  "suspendNow": {
+    "message": "Suspend now"
+  },
+  "keepAwake": {
+    "message": "Keep this tab awake"
+  },
+  "neverSuspendHost": {
+    "message": "Never suspend $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "suspendAfter": {
+    "message": "Suspend after"
+  },
+  "skipPinned": {
+    "message": "Skip pinned tabs"
+  },
+  "skipAudible": {
+    "message": "Skip tabs playing audio"
+  },
+  "whitelist": {
+    "message": "Whitelist"
+  },
+  "siteCountOne": {
+    "message": "1 site"
+  },
+  "siteCountMany": {
+    "message": "$COUNT$ sites",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "back": {
+    "message": "Back"
+  },
+  "whitelistInputLabel": {
+    "message": "Search or add a site"
+  },
+  "whitelistPlaceholder": {
+    "message": "Search or add, e.g. *.google.com"
+  },
+  "add": {
+    "message": "Add"
+  },
+  "removeHost": {
+    "message": "Remove $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "whitelistHint": {
+    "message": "Sites here are never suspended. Use *.example.com to include subdomains."
+  },
+  "whitelistEmpty": {
+    "message": "No sites yet. Add one above, or turn on \"Never suspend\" from a tab."
+  },
+  "whitelistNoMatch": {
+    "message": "No matching sites."
+  },
+  "whitelistNoMatchAdd": {
+    "message": "No match. Press Add to whitelist $HOST$.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusPaused": {
+    "message": "Paused. No tabs will be suspended."
+  },
+  "statusRestricted": {
+    "message": "Browser pages can't be suspended."
+  },
+  "statusKeepAwake": {
+    "message": "Kept awake. This tab won't be suspended."
+  },
+  "statusWhitelisted": {
+    "message": "Whitelisted. This site won't be suspended."
+  },
+  "statusPinned": {
+    "message": "Pinned tab. Skipped."
+  },
+  "statusAudible": {
+    "message": "Playing audio. Skipped while it plays."
+  },
+  "statusWillSuspend": {
+    "message": "Suspends $TIME$ after you leave it.",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusSuspending": {
+    "message": "Suspending. Switching to your last tab..."
+  },
+  "statusOnlyTab": {
+    "message": "Only tab in this window. Open another tab first."
+  },
+  "statusSuspendFailed": {
+    "message": "Couldn't suspend this tab."
+  },
+  "timeout_30s": {
+    "message": "30 seconds"
+  },
+  "timeout_1m": {
+    "message": "1 minute"
+  },
+  "timeout_2m": {
+    "message": "2 minutes"
+  },
+  "timeout_3m": {
+    "message": "3 minutes"
+  },
+  "timeout_5m": {
+    "message": "5 minutes"
+  },
+  "timeout_10m": {
+    "message": "10 minutes"
+  },
+  "timeout_15m": {
+    "message": "15 minutes"
+  },
+  "timeout_20m": {
+    "message": "20 minutes"
+  },
+  "timeout_30m": {
+    "message": "30 minutes"
+  },
+  "timeout_1h": {
+    "message": "1 hour"
+  },
+  "timeout_2h": {
+    "message": "2 hours"
+  },
+  "timeout_5h": {
+    "message": "5 hours"
+  },
+  "timeout_8h": {
+    "message": "8 hours"
+  },
+  "timeout_12h": {
+    "message": "12 hours"
+  },
+  "timeout_1d": {
+    "message": "1 day"
+  },
+  "timeout_3d": {
+    "message": "3 days"
+  },
+  "timeout_7d": {
+    "message": "7 days"
+  }
+}

@@ -1,3 +1,64 @@
-# tab_suspender_firefox
+# New Tab Suspender
 
-A very lightweight tab suspender that reduces an overall memory usage of firefox, uses firefox native discard api
+A lightweight extension that suspends inactive tabs using the browser's native
+discard API, for **Firefox** and **Chrome** from one TypeScript codebase.
+
+- Suspends background tabs after a chosen idle time (30 seconds to 7 days)
+- "Suspend now" for the current tab
+- Keep a single tab awake, or whitelist sites (`example.com`, `*.example.com`)
+- Optionally skip pinned tabs and tabs playing audio
+- Toolbar badge shows how many tabs are suspended (hidden at 0)
+- English, Spanish, French, Hindi, Russian
+
+## Requirements
+
+Firefox 115+ or Chrome 121+. Both builds are Manifest V3.
+
+## Development
+
+Requires Node 24 and pnpm (`corepack enable`).
+
+```sh
+pnpm install
+pnpm dev            # Chrome, with hot reload
+pnpm dev:firefox    # Firefox
+pnpm check          # typecheck + lint + format check + tests
+pnpm build          # .output/chrome-mv3
+pnpm build:firefox  # .output/firefox-mv3
+pnpm zip && pnpm zip:firefox   # store-ready zips in .output/
+```
+
+## How it works
+
+A `sweep` alarm runs every 30 seconds. It queries background tabs and discards
+each one whose `lastAccessed` is older than the timeout and that no rule
+protects. The background keeps no in-memory state, so it is unaffected by the
+MV3 background being stopped. Expect suspension up to 30 seconds after the
+timeout.
+
+| Path                            | Purpose                                                         |
+| ------------------------------- | --------------------------------------------------------------- |
+| `src/core/`                     | Pure logic (rules, settings, whitelist, sweep), unit tested     |
+| `src/lib/`                      | Browser-facing helpers: settings storage, keep-awake, i18n      |
+| `src/entrypoints/background.ts` | Alarm, migration and "Suspend now" handler                      |
+| `src/entrypoints/popup/`        | Popup UI (plain TypeScript + Tailwind)                          |
+| `public/_locales/`              | Translations; `tests/locales.test.ts` checks they match English |
+
+"Keep this tab awake" uses `sessions.setTabValue` on Firefox (survives browser
+restarts) and `storage.session` on Chrome (cleared when the browser quits).
+
+Settings from v1.x are migrated automatically on update.
+
+## Publishing
+
+- **Chrome Web Store**: upload `.output/*-chrome.zip`.
+- **Firefox (AMO)**: upload `.output/*-firefox.zip`. The code is bundled, so
+  AMO also asks for the source: upload `.output/*-sources.zip`, created by
+  `pnpm zip:firefox`. Build instructions for reviewers: `pnpm install && pnpm build:firefox`
+  (Node 24, pnpm via corepack).
+
+Pushing a `v*` tag makes CI attach both zips to the GitHub release.
+
+## License
+
+MIT
