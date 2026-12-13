@@ -1,0 +1,168 @@
+{
+  "appTitle": {
+    "message": "New Tab Suspender"
+  },
+  "appDescription": {
+    "message": "Выгружает неактивные вкладки встроенным API браузера, чтобы экономить память."
+  },
+  "on": {
+    "message": "Вкл."
+  },
+  "off": {
+    "message": "Выкл."
+  },
+  "toggleApp": {
+    "message": "Выгружать неактивные вкладки"
+  },
+  "thisTab": {
+    "message": "Эта вкладка"
+  },
+  "allTabs": {
+    "message": "Все вкладки"
+  },
+  "suspendNow": {
+    "message": "Выгрузить"
+  },
+  "keepAwake": {
+    "message": "Не выгружать эту вкладку"
+  },
+  "neverSuspendHost": {
+    "message": "Никогда не выгружать $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "suspendAfter": {
+    "message": "Выгружать через"
+  },
+  "skipPinned": {
+    "message": "Пропускать закреплённые вкладки"
+  },
+  "skipAudible": {
+    "message": "Пропускать вкладки со звуком"
+  },
+  "whitelist": {
+    "message": "Белый список"
+  },
+  "siteCountOne": {
+    "message": "Сайтов: 1"
+  },
+  "siteCountMany": {
+    "message": "Сайтов: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "back": {
+    "message": "Назад"
+  },
+  "whitelistInputLabel": {
+    "message": "Найти или добавить сайт"
+  },
+  "whitelistPlaceholder": {
+    "message": "Поиск или добавление, напр. *.google.com"
+  },
+  "add": {
+    "message": "Добавить"
+  },
+  "removeHost": {
+    "message": "Удалить $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "whitelistHint": {
+    "message": "Сайты из списка никогда не выгружаются. *.example.com включает поддомены."
+  },
+  "whitelistEmpty": {
+    "message": "Сайтов пока нет. Добавьте сайт выше или включите «Никогда не выгружать» на вкладке."
+  },
+  "whitelistNoMatch": {
+    "message": "Совпадений нет."
+  },
+  "whitelistNoMatchAdd": {
+    "message": "Совпадений нет. Нажмите «Добавить», чтобы добавить $HOST$.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusPaused": {
+    "message": "Приостановлено. Вкладки не выгружаются."
+  },
+  "statusRestricted": {
+    "message": "Страницы браузера нельзя выгрузить."
+  },
+  "statusKeepAwake": {
+    "message": "Вкладка не будет выгружена."
+  },
+  "statusWhitelisted": {
+    "message": "В белом списке. Сайт не будет выгружен."
+  },
+  "statusPinned": {
+    "message": "Закреплённая вкладка. Пропускается."
+  },
+  "statusAudible": {
+    "message": "Играет звук. Пропускается, пока он играет."
+  },
+  "statusWillSuspend": {
+    "message": "Выгрузится через $TIME$ после ухода.",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusSuspending": {
+    "message": "Выгрузка. Переход на предыдущую вкладку..."
+  },
+  "statusOnlyTab": {
+    "message": "Это единственная вкладка в окне. Сначала откройте другую."
+  },
+  "statusSuspendFailed": {
+    "message": "Не удалось выгрузить вкладку."
+  },
+  "timeout_30s": {
+    "message": "30 с"
+  },
+  "timeout_1m": {
+    "message": "1 мин"
+  },
+  "timeout_2m": {
+    "message": "2 мин"
+  },
+  "timeout_3m": {
+    "message": "3 мин"
+  },
+  "timeout_5m": {
+    "message": "5 мин"
+  },
+  "timeout_10m": {
+    "message": "10 мин"
+  },
+  "timeout_15m": {
+    "message": "15 мин"
+  },
+  "timeout_20m": {
+    "message": "20 мин"
+  },
+  "timeout_30m": {
+    "message": "30 мин"
+  },
+  "timeout_1h": {
+    "message": "1 ч"
+  },
+  "timeout_2h": {
+    "message": "2 ч"
+  },
+  "timeout_5h": {
+    "message": "5 ч"
+  }
+}

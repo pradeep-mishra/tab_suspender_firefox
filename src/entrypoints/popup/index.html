@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>New Tab Suspender</title>
+  </head>
+  <body>
+    <!-- Main view -->
+    <div id="main-view">
+      <header
+        class="surface flex items-center justify-between border-b px-4 py-3"
+      >
+        <div class="flex items-center gap-2.5">
+          <img src="/icons/icon.svg" alt="" class="size-7" />
+          <h1 class="text-[15px] font-semibold" data-i18n="appTitle">
+            New Tab Suspender
+          </h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <span
+            id="enabled-label"
+            class="muted text-xs font-medium"
+            aria-hidden="true"
+          ></span>
+          <button
+            id="enabled-switch"
+            type="button"
+            role="switch"
+            class="switch"
+            data-i18n-aria-label="toggleApp"
+          ></button>
+        </div>
+      </header>
+
+      <main
+        id="settings-body"
+        class="flex flex-col gap-3 p-3 transition-opacity"
+      >
+        <section class="card" aria-labelledby="this-tab-heading">
+          <h2
+            id="this-tab-heading"
+            class="section-label"
+            data-i18n="thisTab"
+          ></h2>
+          <div class="flex items-center gap-2.5">
+            <div class="site-icon overflow-hidden" aria-hidden="true">
+              <img id="site-favicon" alt="" class="size-5" hidden />
+              <span id="site-letter"></span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p id="site-host" class="truncate text-sm font-semibold"></p>
+              <p id="site-title" class="muted truncate text-xs"></p>
+            </div>
+            <button id="suspend-now" type="button" class="btn">
+              <svg
+                class="size-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+              </svg>
+              <span data-i18n="suspendNow"></span>
+            </button>
+          </div>
+          <p id="status" role="status" class="status">
+            <span id="status-text"></span>
+          </p>
+          <div id="tab-controls">
+            <div class="row">
+              <span id="keep-awake-label" data-i18n="keepAwake"></span>
+              <button
+                id="keep-awake-switch"
+                type="button"
+                role="switch"
+                class="switch"
+                aria-labelledby="keep-awake-label"
+              ></button>
+            </div>
+            <div class="row">
+              <span id="never-suspend-label" class="truncate"></span>
+              <button
+                id="never-suspend-switch"
+                type="button"
+                role="switch"
+                class="switch"
+                aria-labelledby="never-suspend-label"
+              ></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="all-tabs-heading">
+          <h2
+            id="all-tabs-heading"
+            class="section-label"
+            data-i18n="allTabs"
+          ></h2>
+          <div>
+            <div class="row">
+              <label for="timeout-select" data-i18n="suspendAfter"></label>
+              <select
+                id="timeout-select"
+                class="field h-8 px-2 text-xs font-medium"
+              ></select>
+            </div>
+            <div class="row">
+              <span id="skip-pinned-label" data-i18n="skipPinned"></span>
+              <button
+                id="skip-pinned-switch"
+                type="button"
+                role="switch"
+                class="switch"
+                aria-labelledby="skip-pinned-label"
+              ></button>
+            </div>
+            <div class="row">
+              <span id="skip-audible-label" data-i18n="skipAudible"></span>
+              <button
+                id="skip-audible-switch"
+                type="button"
+                role="switch"
+                class="switch"
+                aria-labelledby="skip-audible-label"
+              ></button>
+            </div>
+          </div>
+        </section>
+
+        <button
+          id="open-whitelist"
+          type="button"
+          class="surface flex h-11 items-center gap-2.5 rounded-xl border px-3 text-left"
+        >
+          <svg
+            class="size-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <span class="flex-1 font-medium" data-i18n="whitelist"></span>
+          <span class="whitelist-count muted text-xs"></span>
+          <svg
+            class="muted size-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M9 18l6-6-6-6" />
+          </svg>
+        </button>
+      </main>
+    </div>
+
+    <!-- Whitelist view -->
+    <div id="whitelist-view" class="flex h-[500px] flex-col" hidden>
+      <header class="surface flex items-center gap-2 border-b p-3">
+        <button
+          id="close-whitelist"
+          type="button"
+          class="icon-btn"
+          data-i18n-aria-label="back"
+        >
+          <svg
+            class="size-[18px]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+        <h1 class="flex-1 text-[15px] font-semibold" data-i18n="whitelist"></h1>
+        <span class="whitelist-count muted pr-1 text-xs"></span>
+      </header>
+
+      <form id="whitelist-form" class="flex gap-2 p-3">
+        <label
+          for="whitelist-input"
+          class="sr-only"
+          data-i18n="whitelistInputLabel"
+        ></label>
+        <input
+          id="whitelist-input"
+          type="text"
+          maxlength="253"
+          class="field min-w-0 flex-1"
+          autocomplete="off"
+          spellcheck="false"
+          data-i18n-placeholder="whitelistPlaceholder"
+        />
+        <button
+          id="whitelist-add"
+          type="submit"
+          class="btn-primary"
+          data-i18n="add"
+        ></button>
+      </form>
+
+      <div class="flex-1 overflow-y-auto px-3">
+        <ul
+          id="whitelist-list"
+          class="surface divide-y divide-zinc-200 overflow-hidden rounded-xl border dark:divide-zinc-700"
+        ></ul>
+        <p
+          id="whitelist-empty"
+          class="muted px-4 py-8 text-center leading-normal"
+          hidden
+        ></p>
+      </div>
+
+      <p
+        class="muted px-4 pt-2.5 pb-3.5 text-xs leading-normal"
+        data-i18n="whitelistHint"
+      ></p>
+    </div>
+
+    <template id="whitelist-item">
+      <li class="flex h-11 items-center gap-2.5 pr-1.5 pl-3">
+        <span
+          class="site-icon size-6 rounded-md text-[11px]"
+          aria-hidden="true"
+        ></span>
+        <span class="host min-w-0 flex-1 truncate"></span>
+        <button type="button" class="icon-btn muted remove">
+          <svg
+            class="size-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
+          </svg>
+        </button>
+      </li>
+    </template>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

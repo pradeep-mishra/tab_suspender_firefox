@@ -1,0 +1,168 @@
+{
+  "appTitle": {
+    "message": "New Tab Suspender"
+  },
+  "appDescription": {
+    "message": "Suspende las pestañas inactivas con la API nativa del navegador para ahorrar memoria."
+  },
+  "on": {
+    "message": "Activado"
+  },
+  "off": {
+    "message": "Desactivado"
+  },
+  "toggleApp": {
+    "message": "Suspender pestañas inactivas"
+  },
+  "thisTab": {
+    "message": "Esta pestaña"
+  },
+  "allTabs": {
+    "message": "Todas las pestañas"
+  },
+  "suspendNow": {
+    "message": "Suspender ahora"
+  },
+  "keepAwake": {
+    "message": "Mantener esta pestaña activa"
+  },
+  "neverSuspendHost": {
+    "message": "No suspender nunca $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "suspendAfter": {
+    "message": "Suspender tras"
+  },
+  "skipPinned": {
+    "message": "Omitir pestañas fijadas"
+  },
+  "skipAudible": {
+    "message": "Omitir pestañas con audio"
+  },
+  "whitelist": {
+    "message": "Lista blanca"
+  },
+  "siteCountOne": {
+    "message": "1 sitio"
+  },
+  "siteCountMany": {
+    "message": "$COUNT$ sitios",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "back": {
+    "message": "Atrás"
+  },
+  "whitelistInputLabel": {
+    "message": "Buscar o añadir un sitio"
+  },
+  "whitelistPlaceholder": {
+    "message": "Buscar o añadir, p. ej. *.google.com"
+  },
+  "add": {
+    "message": "Añadir"
+  },
+  "removeHost": {
+    "message": "Quitar $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "whitelistHint": {
+    "message": "Los sitios de esta lista nunca se suspenden. Usa *.example.com para incluir subdominios."
+  },
+  "whitelistEmpty": {
+    "message": "Aún no hay sitios. Añade uno arriba o activa \"No suspender nunca\" desde una pestaña."
+  },
+  "whitelistNoMatch": {
+    "message": "No hay sitios que coincidan."
+  },
+  "whitelistNoMatchAdd": {
+    "message": "Sin coincidencias. Pulsa Añadir para incluir $HOST$.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusPaused": {
+    "message": "En pausa. No se suspenderá ninguna pestaña."
+  },
+  "statusRestricted": {
+    "message": "Las páginas del navegador no se pueden suspender."
+  },
+  "statusKeepAwake": {
+    "message": "Activa. Esta pestaña no se suspenderá."
+  },
+  "statusWhitelisted": {
+    "message": "En la lista blanca. Este sitio no se suspenderá."
+  },
+  "statusPinned": {
+    "message": "Pestaña fijada. Se omite."
+  },
+  "statusAudible": {
+    "message": "Reproduciendo audio. Se omite mientras suene."
+  },
+  "statusWillSuspend": {
+    "message": "Se suspende $TIME$ después de salir de ella.",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusSuspending": {
+    "message": "Suspendiendo. Cambiando a tu última pestaña..."
+  },
+  "statusOnlyTab": {
+    "message": "Es la única pestaña de la ventana. Abre otra primero."
+  },
+  "statusSuspendFailed": {
+    "message": "No se pudo suspender esta pestaña."
+  },
+  "timeout_30s": {
+    "message": "30 segundos"
+  },
+  "timeout_1m": {
+    "message": "1 minuto"
+  },
+  "timeout_2m": {
+    "message": "2 minutos"
+  },
+  "timeout_3m": {
+    "message": "3 minutos"
+  },
+  "timeout_5m": {
+    "message": "5 minutos"
+  },
+  "timeout_10m": {
+    "message": "10 minutos"
+  },
+  "timeout_15m": {
+    "message": "15 minutos"
+  },
+  "timeout_20m": {
+    "message": "20 minutos"
+  },
+  "timeout_30m": {
+    "message": "30 minutos"
+  },
+  "timeout_1h": {
+    "message": "1 hora"
+  },
+  "timeout_2h": {
+    "message": "2 horas"
+  },
+  "timeout_5h": {
+    "message": "5 horas"
+  }
+}
