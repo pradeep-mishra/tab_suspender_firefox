@@ -1,7 +1,7 @@
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'wxt'
 
-const GECKO_ID = '{477aa089-9abb-438b-ba8b-4a713827289c}'
+const GECKO_ID = '{6a65273e-2b26-40f5-b66e-8eed317307da}'
 
 export default defineConfig({
   srcDir: 'src',
