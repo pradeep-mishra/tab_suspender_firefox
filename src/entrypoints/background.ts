@@ -6,7 +6,11 @@ import {
   type SuspendTabResult,
   type SuspendWindowResult
 } from '@/core/messages'
-import { pickTabsToSuspendNow, pickTabToActivate } from '@/core/suspender'
+import {
+  isSuspendableUrl,
+  pickTabsToSuspendNow,
+  pickTabToActivate
+} from '@/core/suspender'
 import { sweep } from '@/core/sweep'
 import { flashTabBadge, initBadgeStyle, refreshBadge } from '@/lib/badge'
 import { keepAwakeStore } from '@/lib/keep-awake'
@@ -87,6 +91,13 @@ async function runCommand(command: string): Promise<void> {
     lastFocusedWindow: true
   })
   if (tab?.id === undefined) return
+  // Browser pages (about:, settings) can't be suspended, and the popup hides
+  // these controls there. Otherwise "suspend tab" would switch away first.
+  // "Suspend other tabs" still works from them.
+  if (command !== 'suspend-window' && !isSuspendableUrl(tab.url)) {
+    await flashTabBadge(tab.id, '✕')
+    return
+  }
   if (command === 'toggle-keep-awake') {
     const keptAwake = !(await keepAwakeStore.isKeptAwake(tab.id))
     await keepAwakeStore.setKeptAwake(tab.id, keptAwake)
@@ -94,8 +105,10 @@ async function runCommand(command: string): Promise<void> {
     return
   }
   if (!(await loadSettings()).enabled) return // Paused, as in the popup.
-  if (command === 'suspend-tab') await suspendTab(tab.id)
-  else if (command === 'suspend-window') await suspendWindow(tab.windowId)
+  if (command === 'suspend-tab') {
+    const result = await suspendTab(tab.id)
+    if (!result.ok) await flashTabBadge(tab.id, '✕')
+  } else if (command === 'suspend-window') await suspendWindow(tab.windowId)
 }
 
 function handleRequest(
