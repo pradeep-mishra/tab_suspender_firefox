@@ -5,7 +5,9 @@ discard API, for **Firefox** and **Chrome** from one TypeScript codebase.
 
 - Suspends background tabs after a chosen idle time (30 seconds to 7 days)
 - "Suspend now" for the current tab
-- Keep a single tab awake, or whitelist sites (`example.com`, `*.example.com`)
+- Keep a single tab awake, or whitelist sites: `example.com`, `*.example.com`
+  (with subdomains), `example.com/docs` (a section), `*` as a wildcard
+  (`*.example.com/questions/*`, or `*` for every site), `file:///*` (local files)
 - Optionally skip pinned tabs and tabs playing audio
 - Toolbar badge shows how many tabs are suspended (hidden at 0)
 - English, Spanish, French, Hindi, Russian, Portuguese (Brazil and Portugal)

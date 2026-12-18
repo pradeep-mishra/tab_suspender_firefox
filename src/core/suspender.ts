@@ -50,8 +50,7 @@ export function getProtection(
   if (!settings.enabled) return 'paused'
   if (!isSuspendableUrl(tab.url)) return 'restricted'
   if (keptAwake) return 'keepAwake'
-  const hostname = getWebHostname(tab.url)
-  if (hostname && findMatchingPattern(hostname, settings.whitelist)) {
+  if (findMatchingPattern(tab.url, settings.whitelist)) {
     return 'whitelisted'
   }
   if (settings.skipPinned && tab.pinned) return 'pinned'
