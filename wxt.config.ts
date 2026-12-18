@@ -29,20 +29,23 @@ export default defineConfig({
       // Chrome has no equivalent.
       ...(browser === 'firefox' ? { default_area: 'navbar' } : {})
     },
+    // Mac uses Ctrl+Shift: Option+Shift types characters there (‡, , ...).
     // Users can change these in about:addons → Manage Extension Shortcuts
     // (Firefox) or chrome://extensions/shortcuts (Chrome). #20
     commands: {
-      _execute_action: { suggested_key: { default: 'Alt+Shift+S' } },
+      _execute_action: {
+        suggested_key: { default: 'Alt+Shift+S', mac: 'MacCtrl+Shift+S' }
+      },
       'suspend-tab': {
-        suggested_key: { default: 'Alt+Shift+D' },
+        suggested_key: { default: 'Alt+Shift+D', mac: 'MacCtrl+Shift+D' },
         description: '__MSG_cmdSuspendTab__'
       },
       'toggle-keep-awake': {
-        suggested_key: { default: 'Alt+Shift+K' },
+        suggested_key: { default: 'Alt+Shift+K', mac: 'MacCtrl+Shift+K' },
         description: '__MSG_cmdToggleKeepAwake__'
       },
       'suspend-window': {
-        suggested_key: { default: 'Alt+Shift+W' },
+        suggested_key: { default: 'Alt+Shift+W', mac: 'MacCtrl+Shift+W' },
         description: '__MSG_cmdSuspendWindow__'
       }
     },

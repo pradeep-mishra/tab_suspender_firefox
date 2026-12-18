@@ -9,7 +9,8 @@ discard API, for **Firefox** and **Chrome** from one TypeScript codebase.
 - Optionally skip pinned tabs and tabs playing audio
 - Toolbar badge shows how many tabs are suspended (hidden at 0, can be turned off)
 - Keyboard shortcuts (change them in Firefox's "Manage Extension Shortcuts" or
-  `chrome://extensions/shortcuts`):
+  `chrome://extensions/shortcuts`). On Mac, use <kbd>Ctrl</kbd>+<kbd>Shift</kbd>
+  instead of <kbd>Alt</kbd>+<kbd>Shift</kbd>:
   - <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> open the popup
   - <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> suspend the current tab
   - <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd> keep the current tab awake (on/off)
