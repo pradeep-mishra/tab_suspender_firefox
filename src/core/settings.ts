@@ -69,6 +69,26 @@ export function migrateLegacySettings(legacy: LegacyStorage): Settings | null {
   }
 }
 
+/**
+ * Settings after folding in leftover v1 data, or null when there is none.
+ * If v2 settings already exist (the one-time migration was skipped, and the
+ * popup then saved defaults), they win, but the v1 whitelist is merged in so
+ * no site is lost.
+ */
+export function resolveLegacySettings(
+  current: unknown,
+  legacy: LegacyStorage
+): Settings | null {
+  const migrated = migrateLegacySettings(legacy)
+  if (!migrated) return null
+  if (current === undefined) return migrated
+  const settings = parseSettings(current)
+  return {
+    ...settings,
+    whitelist: sanitizePatterns([...settings.whitelist, ...migrated.whitelist])
+  }
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

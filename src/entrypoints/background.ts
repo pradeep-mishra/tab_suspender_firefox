@@ -5,16 +5,14 @@ import { pickTabToActivate } from '@/core/suspender'
 import { sweep } from '@/core/sweep'
 import { initBadgeStyle, refreshBadge } from '@/lib/badge'
 import { keepAwakeStore } from '@/lib/keep-awake'
-import { loadSettings, migrateLegacyStorage } from '@/lib/settings-store'
+import { ensureMigrated, loadSettings } from '@/lib/settings-store'
 
 const SWEEP_ALARM = 'sweep'
 /** Chrome's floor for alarms; the effective delay is timeout + up to 30 s. */
 const SWEEP_PERIOD_MINUTES = 0.5
 
 export default defineBackground(() => {
-  browser.runtime.onInstalled.addListener(() => {
-    migrateLegacyStorage().catch(logError('migration'))
-  })
+  ensureMigrated().catch(logError('migration'))
 
   // Alarms outlive the background, but are lost on some updates; recreate if missing.
   ensureSweepAlarm().catch(logError('alarm setup'))
