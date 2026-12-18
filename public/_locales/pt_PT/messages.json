@@ -182,5 +182,31 @@
   },
   "statusSharing": {
     "message": "A usar a câmara, o microfone ou o ecrã. Ignorado enquanto isso."
+  },
+  "showBadge": {
+    "message": "Mostrar o número de separadores suspensos no ícone"
+  },
+  "otherTabs": {
+    "message": "Outros separadores desta janela"
+  },
+  "suspend": {
+    "message": "Suspender"
+  },
+  "tabsSuspendedCount": {
+    "message": "Separadores suspensos: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "cmdSuspendTab": {
+    "message": "Suspender o separador atual"
+  },
+  "cmdToggleKeepAwake": {
+    "message": "Manter o separador atual ativo (liga/desliga)"
+  },
+  "cmdSuspendWindow": {
+    "message": "Suspender os outros separadores desta janela"
   }
 }

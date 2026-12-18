@@ -1,6 +1,11 @@
 import './style.css'
 import { browser, type Browser } from 'wxt/browser'
-import type { SuspendTabRequest, SuspendTabResult } from '@/core/messages'
+import type {
+  SuspendTabRequest,
+  SuspendTabResult,
+  SuspendWindowRequest,
+  SuspendWindowResult
+} from '@/core/messages'
 import type { Settings } from '@/core/settings'
 import { describeStatus, type Notice } from '@/core/status'
 import {
@@ -30,6 +35,8 @@ interface PopupState {
   readonly keptAwake: boolean
   readonly view: 'main' | 'whitelist'
   readonly notice: Notice | null
+  /** Result of "Suspend other tabs", shown in place of its label. */
+  readonly windowSuspended: number | null
 }
 
 function byId<T extends HTMLElement>(
@@ -57,9 +64,12 @@ const ui = {
   keepAwakeSwitch: byId('keep-awake-switch', HTMLButtonElement),
   neverSuspendLabel: byId('never-suspend-label', HTMLSpanElement),
   neverSuspendSwitch: byId('never-suspend-switch', HTMLButtonElement),
+  otherTabsLabel: byId('other-tabs-label', HTMLSpanElement),
+  suspendWindow: byId('suspend-window', HTMLButtonElement),
   timeoutSelect: byId('timeout-select', HTMLSelectElement),
   skipPinnedSwitch: byId('skip-pinned-switch', HTMLButtonElement),
   skipAudibleSwitch: byId('skip-audible-switch', HTMLButtonElement),
+  showBadgeSwitch: byId('show-badge-switch', HTMLButtonElement),
   openWhitelist: byId('open-whitelist', HTMLButtonElement),
   whitelistView: byId('whitelist-view', HTMLDivElement),
   closeWhitelist: byId('close-whitelist', HTMLButtonElement),
@@ -146,10 +156,16 @@ function renderThisTab(): void {
 }
 
 function renderAllTabs(): void {
-  const { settings } = state
+  const { settings, windowSuspended } = state
+  ui.otherTabsLabel.textContent =
+    windowSuspended === null
+      ? t('otherTabs')
+      : t('tabsSuspendedCount', String(windowSuspended))
+  ui.suspendWindow.disabled = !settings.enabled
   ui.timeoutSelect.value = String(settings.timeoutMs)
   setSwitch(ui.skipPinnedSwitch, settings.skipPinned)
   setSwitch(ui.skipAudibleSwitch, settings.skipAudible)
+  setSwitch(ui.showBadgeSwitch, settings.showBadge)
 
   const count = settings.whitelist.length
   const countText =
@@ -253,6 +269,24 @@ async function suspendCurrentTab(): Promise<void> {
   else setState({ notice: result.reason })
 }
 
+let windowNoticeTimer: ReturnType<typeof setTimeout> | undefined
+
+async function suspendOtherTabs(): Promise<void> {
+  const windowId = state.tab?.windowId
+  if (windowId === undefined) return
+  ui.suspendWindow.disabled = true
+  const request: SuspendWindowRequest = { type: 'suspend-window', windowId }
+  const { count } = await browser.runtime.sendMessage<
+    SuspendWindowRequest,
+    SuspendWindowResult
+  >(request)
+  setState({ windowSuspended: count })
+  clearTimeout(windowNoticeTimer)
+  windowNoticeTimer = setTimeout(() => {
+    setState({ windowSuspended: null })
+  }, 2500)
+}
+
 async function addWhitelistEntry(): Promise<void> {
   const pattern = normalizePattern(ui.whitelistInput.value)
   if (!pattern) return
@@ -286,9 +320,13 @@ function bindEvents(): void {
   onClick(ui.skipAudibleSwitch, () =>
     saveSettings({ skipAudible: !state.settings.skipAudible })
   )
+  onClick(ui.showBadgeSwitch, () =>
+    saveSettings({ showBadge: !state.settings.showBadge })
+  )
   onClick(ui.keepAwakeSwitch, toggleKeepAwake)
   onClick(ui.neverSuspendSwitch, toggleNeverSuspend)
   onClick(ui.suspendNow, suspendCurrentTab)
+  onClick(ui.suspendWindow, suspendOtherTabs)
 
   ui.timeoutSelect.addEventListener('change', () => {
     run(() => saveSettings({ timeoutMs: Number(ui.timeoutSelect.value) }))
@@ -331,7 +369,14 @@ async function init(): Promise<void> {
   const keptAwake =
     tab?.id === undefined ? false : await keepAwakeStore.isKeptAwake(tab.id)
 
-  state = { settings, tab, keptAwake, view: 'main', notice: null }
+  state = {
+    settings,
+    tab,
+    keptAwake,
+    view: 'main',
+    notice: null,
+    windowSuspended: null
+  }
   bindEvents()
   render()
 

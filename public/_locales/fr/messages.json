@@ -182,5 +182,31 @@
   },
   "statusSharing": {
     "message": "Utilise votre caméra, micro ou écran. Ignoré pendant ce temps."
+  },
+  "showBadge": {
+    "message": "Afficher le nombre d'onglets suspendus sur l'icône"
+  },
+  "otherTabs": {
+    "message": "Autres onglets de cette fenêtre"
+  },
+  "suspend": {
+    "message": "Suspendre"
+  },
+  "tabsSuspendedCount": {
+    "message": "Onglets suspendus : $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "cmdSuspendTab": {
+    "message": "Suspendre l'onglet actuel"
+  },
+  "cmdToggleKeepAwake": {
+    "message": "Garder l'onglet actuel actif (oui/non)"
+  },
+  "cmdSuspendWindow": {
+    "message": "Suspendre les autres onglets de cette fenêtre"
   }
 }

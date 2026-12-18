@@ -182,5 +182,31 @@
   },
   "statusSharing": {
     "message": "Using your camera, microphone or screen. Skipped while it does."
+  },
+  "showBadge": {
+    "message": "Show suspended count on icon"
+  },
+  "otherTabs": {
+    "message": "Other tabs in this window"
+  },
+  "suspend": {
+    "message": "Suspend"
+  },
+  "tabsSuspendedCount": {
+    "message": "Tabs suspended: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "cmdSuspendTab": {
+    "message": "Suspend the current tab"
+  },
+  "cmdToggleKeepAwake": {
+    "message": "Keep the current tab awake (on/off)"
+  },
+  "cmdSuspendWindow": {
+    "message": "Suspend other tabs in this window"
   }
 }

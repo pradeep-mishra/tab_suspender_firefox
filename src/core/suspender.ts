@@ -101,6 +101,26 @@ export function isDueForSuspension(
 }
 
 /**
+ * Tabs that "Suspend other tabs" should discard: every loaded background tab
+ * no rule protects. The timeout does not apply; callers handle pause.
+ */
+export function pickTabsToSuspendNow(
+  windowTabs: readonly TabSnapshot[],
+  settings: Settings,
+  keptAwake: ReadonlySet<number>
+): number[] {
+  const active = { ...settings, enabled: true }
+  return windowTabs.flatMap((tab) =>
+    tab.id === undefined ||
+    tab.active ||
+    tab.discarded ||
+    getProtection(tab, active, keptAwake.has(tab.id)) !== null
+      ? []
+      : [tab.id]
+  )
+}
+
+/**
  * Browsers refuse to discard the active tab, so "Suspend now" first switches
  * to another tab: the most recently used one, preferring tabs still loaded.
  */

@@ -182,5 +182,31 @@
   },
   "statusSharing": {
     "message": "Использует камеру, микрофон или экран. Пропускается, пока это так."
+  },
+  "showBadge": {
+    "message": "Показывать число выгруженных на значке"
+  },
+  "otherTabs": {
+    "message": "Другие вкладки в этом окне"
+  },
+  "suspend": {
+    "message": "Выгрузить"
+  },
+  "tabsSuspendedCount": {
+    "message": "Выгружено вкладок: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "cmdSuspendTab": {
+    "message": "Выгрузить текущую вкладку"
+  },
+  "cmdToggleKeepAwake": {
+    "message": "Не выгружать текущую вкладку (вкл./выкл.)"
+  },
+  "cmdSuspendWindow": {
+    "message": "Выгрузить другие вкладки в этом окне"
   }
 }

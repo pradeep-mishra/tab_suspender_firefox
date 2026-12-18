@@ -182,5 +182,31 @@
   },
   "statusSharing": {
     "message": "Usa tu cámara, micrófono o pantalla. Se omite mientras lo haga."
+  },
+  "showBadge": {
+    "message": "Mostrar el número de suspendidas en el icono"
+  },
+  "otherTabs": {
+    "message": "Otras pestañas de esta ventana"
+  },
+  "suspend": {
+    "message": "Suspender"
+  },
+  "tabsSuspendedCount": {
+    "message": "Pestañas suspendidas: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "cmdSuspendTab": {
+    "message": "Suspender la pestaña actual"
+  },
+  "cmdToggleKeepAwake": {
+    "message": "Mantener activa la pestaña actual (sí/no)"
+  },
+  "cmdSuspendWindow": {
+    "message": "Suspender las demás pestañas de esta ventana"
   }
 }
