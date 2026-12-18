@@ -1,0 +1,183 @@
+{
+  "appTitle": {
+    "message": "New Tab Suspender"
+  },
+  "appDescription": {
+    "message": "Suspende abas inativas com a API nativa de descarte do navegador para economizar memória."
+  },
+  "on": {
+    "message": "Ligado"
+  },
+  "off": {
+    "message": "Desligado"
+  },
+  "toggleApp": {
+    "message": "Suspender abas inativas"
+  },
+  "thisTab": {
+    "message": "Esta aba"
+  },
+  "allTabs": {
+    "message": "Todas as abas"
+  },
+  "suspendNow": {
+    "message": "Suspender agora"
+  },
+  "keepAwake": {
+    "message": "Manter esta aba ativa"
+  },
+  "neverSuspendHost": {
+    "message": "Nunca suspender $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "suspendAfter": {
+    "message": "Suspender após"
+  },
+  "skipPinned": {
+    "message": "Ignorar abas fixadas"
+  },
+  "skipAudible": {
+    "message": "Ignorar abas reproduzindo áudio"
+  },
+  "whitelist": {
+    "message": "Lista de permissões"
+  },
+  "siteCountOne": {
+    "message": "1 site"
+  },
+  "siteCountMany": {
+    "message": "$COUNT$ sites",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "back": {
+    "message": "Voltar"
+  },
+  "whitelistInputLabel": {
+    "message": "Pesquisar ou adicionar um site"
+  },
+  "whitelistPlaceholder": {
+    "message": "Pesquise ou adicione, ex.: *.google.com"
+  },
+  "add": {
+    "message": "Adicionar"
+  },
+  "removeHost": {
+    "message": "Remover $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "whitelistHint": {
+    "message": "Os sites desta lista nunca são suspensos. Use *.exemplo.com para incluir subdomínios."
+  },
+  "whitelistEmpty": {
+    "message": "Nenhum site ainda. Adicione um acima ou ative \"Nunca suspender\" em uma aba."
+  },
+  "whitelistNoMatch": {
+    "message": "Nenhum site encontrado."
+  },
+  "whitelistNoMatchAdd": {
+    "message": "Nenhum resultado. Clique em Adicionar para incluir $HOST$ na lista.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusPaused": {
+    "message": "Pausado. Nenhuma aba será suspensa."
+  },
+  "statusRestricted": {
+    "message": "Páginas do navegador não podem ser suspensas."
+  },
+  "statusKeepAwake": {
+    "message": "Mantida ativa. Esta aba não será suspensa."
+  },
+  "statusWhitelisted": {
+    "message": "Na lista de permissões. Este site não será suspenso."
+  },
+  "statusPinned": {
+    "message": "Aba fixada. Ignorada."
+  },
+  "statusAudible": {
+    "message": "Reproduzindo áudio. Ignorada enquanto toca."
+  },
+  "statusWillSuspend": {
+    "message": "Será suspensa $TIME$ depois que você sair dela.",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusSuspending": {
+    "message": "Suspendendo. Voltando para sua última aba..."
+  },
+  "statusOnlyTab": {
+    "message": "Única aba nesta janela. Abra outra aba primeiro."
+  },
+  "statusSuspendFailed": {
+    "message": "Não foi possível suspender esta aba."
+  },
+  "timeout_30s": {
+    "message": "30 segundos"
+  },
+  "timeout_1m": {
+    "message": "1 minuto"
+  },
+  "timeout_2m": {
+    "message": "2 minutos"
+  },
+  "timeout_3m": {
+    "message": "3 minutos"
+  },
+  "timeout_5m": {
+    "message": "5 minutos"
+  },
+  "timeout_10m": {
+    "message": "10 minutos"
+  },
+  "timeout_15m": {
+    "message": "15 minutos"
+  },
+  "timeout_20m": {
+    "message": "20 minutos"
+  },
+  "timeout_30m": {
+    "message": "30 minutos"
+  },
+  "timeout_1h": {
+    "message": "1 hora"
+  },
+  "timeout_2h": {
+    "message": "2 horas"
+  },
+  "timeout_5h": {
+    "message": "5 horas"
+  },
+  "timeout_8h": {
+    "message": "8 horas"
+  },
+  "timeout_12h": {
+    "message": "12 horas"
+  },
+  "timeout_1d": {
+    "message": "1 dia"
+  },
+  "timeout_3d": {
+    "message": "3 dias"
+  },
+  "timeout_7d": {
+    "message": "7 dias"
+  }
+}
