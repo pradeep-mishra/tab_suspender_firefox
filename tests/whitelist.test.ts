@@ -33,7 +33,8 @@ describe('normalizePattern', () => {
     // Local paths pasted without file://.
     ['/Users/me/notes/', 'file:///Users/me/notes'],
     ['C:\\Users\\me\\notes', 'file:///C:/Users/me/notes'],
-    ['c:/Users/me', 'file:///c:/Users/me'],
+    ['c:/Users/me', 'file:///C:/Users/me'],
+    ['//example.com/docs', 'example.com/docs'],
     ['file:///C:\\Users\\me', 'file:///C:/Users/me'],
     // IPv6 addresses.
     ['[::1]', '[::1]'],
@@ -161,6 +162,20 @@ describe('findMatchingPattern', () => {
   })
 
   describe('local files (#15)', () => {
+    it('ignores case on Windows paths only', () => {
+      const typed = normalizePattern('c:\\users\\me') ?? ''
+      expect(typed).toBe('file:///C:/users/me')
+      expect(
+        findMatchingPattern('file:///C:/Users/Me/a%20b.html', [typed])
+      ).toBe(typed)
+      expect(
+        findMatchingPattern('file:///D:/Users/Me/a.html', [typed])
+      ).toBeUndefined()
+      expect(
+        findMatchingPattern('file:///Users/Me/a.html', ['file:///users/me'])
+      ).toBeUndefined()
+    })
+
     it('matches file:// patterns only against file URLs', () => {
       const all = ['file:///*']
       expect(findMatchingPattern('file:///Users/me/a.pdf', all)).toBe(all[0])

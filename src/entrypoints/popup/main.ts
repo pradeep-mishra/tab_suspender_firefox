@@ -261,12 +261,12 @@ async function suspendCurrentTab(): Promise<void> {
   if (tabId === undefined) return
   setState({ notice: 'suspending' })
   const request: SuspendTabRequest = { type: 'suspend-tab', tabId }
-  const result = await browser.runtime.sendMessage<
-    SuspendTabRequest,
-    SuspendTabResult
-  >(request)
-  if (result.ok) window.close()
-  else setState({ notice: result.reason })
+  // If the background can't be reached, say so rather than stay "suspending".
+  const result = await browser.runtime
+    .sendMessage<SuspendTabRequest, SuspendTabResult | undefined>(request)
+    .catch(() => undefined)
+  if (result?.ok) window.close()
+  else setState({ notice: result?.reason ?? 'failed' })
 }
 
 let windowNoticeTimer: ReturnType<typeof setTimeout> | undefined
@@ -276,11 +276,11 @@ async function suspendOtherTabs(): Promise<void> {
   if (windowId === undefined) return
   ui.suspendWindow.disabled = true
   const request: SuspendWindowRequest = { type: 'suspend-window', windowId }
-  const { count } = await browser.runtime.sendMessage<
-    SuspendWindowRequest,
-    SuspendWindowResult
-  >(request)
-  setState({ windowSuspended: count })
+  const result = await browser.runtime
+    .sendMessage<SuspendWindowRequest, SuspendWindowResult | undefined>(request)
+    .catch(() => undefined)
+  // On failure, show 0 and re-enable the button (render does both).
+  setState({ windowSuspended: result?.count ?? 0 })
   clearTimeout(windowNoticeTimer)
   windowNoticeTimer = setTimeout(() => {
     setState({ windowSuspended: null })

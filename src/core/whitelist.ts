@@ -18,6 +18,8 @@ const HOSTNAME = new RegExp(`^(?:${LABEL}\\.)*${LABEL}$`)
 const IPV6 = /^\[[0-9a-f:.]+\]$/
 /** "C:\dir" or "C:/dir": a Windows path pasted without file://. */
 const WINDOWS_PATH = /^[a-z]:[\\/]/i
+/** The same drive path, as a file: URL's path: "/C:/Users". */
+const WINDOWS_DRIVE_PATH = /^\/[a-z]:/i
 const WILDCARD_PREFIX = '*.'
 const ANY_HOST = '*'
 const FILE_PREFIX = 'file://'
@@ -40,6 +42,8 @@ export function normalizePattern(input: string): string | null {
 function parsePattern(trimmed: string): string | null {
   if (!trimmed || trimmed.length > MAX_PATTERN_LENGTH) return null
   if (/^file:/i.test(trimmed)) return normalizeFilePattern(trimmed)
+  // "//example.com" is a scheme-relative web address, not a local path.
+  if (/^\/\/[^/]/.test(trimmed)) return parsePattern(trimmed.slice(2))
   // A bare local path: "/Users/me/notes" or "C:\Users\me".
   if (trimmed.startsWith('/') || WINDOWS_PATH.test(trimmed)) {
     return normalizeFilePattern(`file:///${trimmed.replace(/^\/+/, '')}`)
@@ -105,7 +109,12 @@ function normalizeFilePattern(input: string): string | null {
     return null
   }
   const trimmed = encoded.length > 1 ? encoded.replace(/\/+$/, '') : '/'
-  return `${FILE_PREFIX}${trimmed === '/' ? '/*' : trimmed}`
+  // Windows drive letters are shown upper case, as browsers report them.
+  const drive = trimmed.replace(
+    /^\/([a-z]):/,
+    (_, letter: string) => `/${letter.toUpperCase()}:`
+  )
+  return `${FILE_PREFIX}${drive === '/' ? '/*' : drive}`
 }
 
 /** Returns the first pattern that covers `url`, if any. */
@@ -124,7 +133,7 @@ export function findMatchingPattern(
     return patterns.find(
       (pattern) =>
         pattern.startsWith(FILE_PREFIX) &&
-        pathMatches(pattern.slice(FILE_PREFIX.length), parsed.pathname)
+        filePathMatches(pattern.slice(FILE_PREFIX.length), parsed.pathname)
     )
   }
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
@@ -148,6 +157,13 @@ function hostMatches(pattern: string, host: string): boolean {
   if (!pattern.startsWith(WILDCARD_PREFIX)) return host === pattern
   const base = pattern.slice(WILDCARD_PREFIX.length)
   return host === base || host.endsWith(`.${base}`)
+}
+
+/** Windows paths ("/C:/Users") ignore case; other systems' paths do not. */
+function filePathMatches(pattern: string, path: string): boolean {
+  return WINDOWS_DRIVE_PATH.test(pattern)
+    ? pathMatches(pattern.toLowerCase(), path.toLowerCase())
+    : pathMatches(pattern, path)
 }
 
 /** The path itself, or anything under it ("/docs" covers "/docs/a"). */
