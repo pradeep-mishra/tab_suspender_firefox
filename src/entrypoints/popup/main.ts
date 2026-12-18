@@ -12,7 +12,7 @@ import { TIMEOUT_OPTIONS, timeoutLabel } from '@/core/timeouts'
 import {
   addPattern,
   findMatchingPattern,
-  normalizeHostPattern,
+  normalizePattern,
   removePattern
 } from '@/core/whitelist'
 import { getFaviconSrc } from '@/lib/favicon'
@@ -135,10 +135,8 @@ function renderThisTab(): void {
   ui.tabControls.hidden = !suspendable
   setSwitch(ui.keepAwakeSwitch, keptAwake)
 
-  // A wildcard entry ("*.google.com") is managed in the whitelist view, not here.
-  const match = hostname
-    ? findMatchingPattern(hostname, settings.whitelist)
-    : undefined
+  // Wildcard and path entries are managed in the whitelist view, not here.
+  const match = findMatchingPattern(tab?.url, settings.whitelist)
   ui.neverSuspendLabel.textContent = t('neverSuspendHost', hostname ?? '')
   setSwitch(ui.neverSuspendSwitch, match !== undefined)
   ui.neverSuspendSwitch.disabled =
@@ -163,11 +161,13 @@ function renderAllTabs(): void {
 function renderWhitelist(): void {
   const { whitelist } = state.settings
   const query = ui.whitelistInput.value.trim().toLowerCase()
-  const candidate = normalizeHostPattern(query)
+  const candidate = normalizePattern(ui.whitelistInput.value)
   const canAdd = candidate !== null && !whitelist.includes(candidate)
   ui.whitelistAdd.disabled = !canAdd
 
-  const visible = whitelist.filter((pattern) => pattern.includes(query))
+  const visible = whitelist.filter((pattern) =>
+    pattern.toLowerCase().includes(query)
+  )
   ui.whitelistList.replaceChildren(...visible.map(createWhitelistItem))
   ui.whitelistList.hidden = visible.length === 0
 
@@ -247,7 +247,7 @@ async function suspendCurrentTab(): Promise<void> {
 }
 
 async function addWhitelistEntry(): Promise<void> {
-  const pattern = normalizeHostPattern(ui.whitelistInput.value)
+  const pattern = normalizePattern(ui.whitelistInput.value)
   if (!pattern) return
   ui.whitelistInput.value = ''
   await saveSettings({

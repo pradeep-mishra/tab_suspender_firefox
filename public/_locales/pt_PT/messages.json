@@ -78,7 +78,7 @@
     }
   },
   "whitelistHint": {
-    "message": "Os sites desta lista nunca são suspensos. Use *.exemplo.com para incluir subdomínios."
+    "message": "Nunca são suspensos. *.exemplo.com inclui subdomínios, exemplo.com/docs uma secção, * corresponde a tudo, file:///* ficheiros locais."
   },
   "whitelistEmpty": {
     "message": "Ainda não há sites. Adicione um acima ou ative \"Nunca suspender\" num separador."

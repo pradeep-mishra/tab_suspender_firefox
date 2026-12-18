@@ -78,7 +78,7 @@
     }
   },
   "whitelistHint": {
-    "message": "Sites here are never suspended. Use *.example.com to include subdomains."
+    "message": "Never suspended. *.example.com adds subdomains, example.com/docs a section, * matches anything, file:///* local files."
   },
   "whitelistEmpty": {
     "message": "No sites yet. Add one above, or turn on \"Never suspend\" from a tab."
