@@ -179,5 +179,8 @@
   },
   "timeout_7d": {
     "message": "7 jours"
+  },
+  "statusSharing": {
+    "message": "Utilise votre caméra, micro ou écran. Ignoré pendant ce temps."
   }
 }

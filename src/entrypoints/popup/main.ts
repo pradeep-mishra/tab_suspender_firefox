@@ -136,12 +136,13 @@ function renderThisTab(): void {
   setSwitch(ui.keepAwakeSwitch, keptAwake)
 
   // Wildcard and path entries are managed in the whitelist view, not here.
+  const sitePattern = getSitePattern(tab?.url)
   const match = findMatchingPattern(tab?.url, settings.whitelist)
   ui.neverSuspendLabel.textContent = t('neverSuspendHost', hostname ?? '')
   setSwitch(ui.neverSuspendSwitch, match !== undefined)
   ui.neverSuspendSwitch.disabled =
-    !hostname || (match !== undefined && match !== hostname)
-  ui.neverSuspendSwitch.title = match && match !== hostname ? match : ''
+    !sitePattern || (match !== undefined && match !== sitePattern)
+  ui.neverSuspendSwitch.title = match && match !== sitePattern ? match : ''
 }
 
 function renderAllTabs(): void {
@@ -214,14 +215,20 @@ async function saveSettings(patch: Partial<Settings>): Promise<void> {
   setState({ settings: await updateSettings(patch), notice: null })
 }
 
+/** The whitelist entry for the tab's whole site, stored the way the list keeps it. */
+function getSitePattern(url: string | undefined): string | null {
+  const hostname = getWebHostname(url)
+  return hostname ? normalizePattern(hostname) : null
+}
+
 async function toggleNeverSuspend(): Promise<void> {
-  const hostname = getWebHostname(state.tab?.url)
-  if (!hostname) return
+  const pattern = getSitePattern(state.tab?.url)
+  if (!pattern) return
   const { whitelist } = state.settings
   await saveSettings({
-    whitelist: whitelist.includes(hostname)
-      ? removePattern(whitelist, hostname)
-      : addPattern(whitelist, hostname)
+    whitelist: whitelist.includes(pattern)
+      ? removePattern(whitelist, pattern)
+      : addPattern(whitelist, pattern)
   })
 }
 

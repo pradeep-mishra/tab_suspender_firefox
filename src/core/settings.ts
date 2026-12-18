@@ -7,7 +7,7 @@ export interface Settings {
   readonly timeoutMs: number
   readonly skipPinned: boolean
   readonly skipAudible: boolean
-  /** Host patterns: "example.com" or "*.example.com". */
+  /** Site, path and local-file patterns; see core/whitelist.ts. */
   readonly whitelist: readonly string[]
 }
 

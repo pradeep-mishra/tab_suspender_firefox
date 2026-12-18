@@ -7,6 +7,7 @@
  *   example.com/docs             that path and everything under it
  *   *.stackexchange.com/q/*      `*` in a path matches any characters
  *   file:///Users/me/notes/*     local files
+ *   [::1]                        an IPv6 address
  *
  * Hosts are lowercase; paths keep their case and are percent-encoded the way
  * tabs report them. The query string and #fragment are never compared.
@@ -14,6 +15,9 @@
 
 const LABEL = '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?'
 const HOSTNAME = new RegExp(`^(?:${LABEL}\\.)*${LABEL}$`)
+const IPV6 = /^\[[0-9a-f:.]+\]$/
+/** "C:\dir" or "C:/dir": a Windows path pasted without file://. */
+const WINDOWS_PATH = /^[a-z]:[\\/]/i
 const WILDCARD_PREFIX = '*.'
 const ANY_HOST = '*'
 const FILE_PREFIX = 'file://'
@@ -27,9 +31,21 @@ export const MAX_PATTERN_LENGTH = 2048
  * paths are percent-encoded, matching what tabs report.
  */
 export function normalizePattern(input: string): string | null {
-  const trimmed = input.trim()
+  const pattern = parsePattern(input.trim())
+  // Checked after encoding too, or a pattern that grew past the limit would
+  // be saved once and then dropped the next time settings load.
+  return pattern && pattern.length <= MAX_PATTERN_LENGTH ? pattern : null
+}
+
+function parsePattern(trimmed: string): string | null {
   if (!trimmed || trimmed.length > MAX_PATTERN_LENGTH) return null
   if (/^file:/i.test(trimmed)) return normalizeFilePattern(trimmed)
+  // A bare local path: "/Users/me/notes" or "C:\Users\me".
+  if (trimmed.startsWith('/') || WINDOWS_PATH.test(trimmed)) {
+    return normalizeFilePattern(`file:///${trimmed.replace(/^\/+/, '')}`)
+  }
+  // Elsewhere a backslash would be read as a "/" and silently cut the input.
+  if (trimmed.includes('\\')) return null
 
   const withoutScheme = trimmed.replace(/^https?:\/\//i, '')
   if (withoutScheme.includes('://')) return null // Other schemes.
@@ -58,6 +74,7 @@ function normalizeHostPart(hostPart: string): string | null {
   } catch {
     return null
   }
+  if (IPV6.test(hostname)) return isWildcard ? null : hostname
   hostname = hostname.replace(/\.$/, '')
   if (!HOSTNAME.test(hostname)) return null
   return isWildcard ? `${WILDCARD_PREFIX}${hostname}` : hostname
@@ -77,7 +94,10 @@ function normalizePath(pathPart: string): string | null {
 }
 
 function normalizeFilePattern(input: string): string | null {
-  const path = input.replace(/^file:\/*/i, '/').replace(/[?#].*$/, '')
+  const path = input
+    .replace(/\\/g, '/')
+    .replace(/^file:\/*/i, '/')
+    .replace(/[?#].*$/, '')
   let encoded: string
   try {
     encoded = new URL(`${FILE_PREFIX}${path}`).pathname

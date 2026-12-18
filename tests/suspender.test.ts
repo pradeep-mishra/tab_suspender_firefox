@@ -32,6 +32,15 @@ describe('getProtection', () => {
     ['chrome page', { url: 'chrome://settings' }, {}, false, 'restricted'],
     ['kept awake', {}, {}, true, 'keepAwake'],
     ['whitelisted', {}, { whitelist: ['*.example.com'] }, false, 'whitelisted'],
+    ['on a call', { sharingState: { microphone: true } }, {}, false, 'sharing'],
+    ['camera on', { sharingState: { camera: true } }, {}, false, 'sharing'],
+    [
+      'sharing screen',
+      { sharingState: { screen: 'Screen' } },
+      {},
+      false,
+      'sharing'
+    ],
     ['pinned', { pinned: true }, {}, false, 'pinned'],
     ['audible', { audible: true }, {}, false, 'audible']
   ])('%s', (_name, tab, overrides, keptAwake, expected) => {
@@ -48,6 +57,24 @@ describe('getProtection', () => {
     const tab = { ...idleTab, pinned: true, audible: true }
     const off = { ...settings, skipPinned: false, skipAudible: false }
     expect(getProtection(tab, off, false)).toBeNull()
+  })
+
+  it('protects a call even when skipping audio is off and it is silent', () => {
+    const tab = {
+      ...idleTab,
+      sharingState: { microphone: true, camera: false }
+    }
+    const off = { ...settings, skipAudible: false }
+    expect(getProtection(tab, off, false)).toBe('sharing')
+    expect(isDueForSuspension(tab, off, NOW)).toBe(false)
+  })
+
+  it('treats an idle sharingState as not sharing', () => {
+    const tab = {
+      ...idleTab,
+      sharingState: { camera: false, microphone: false, screen: undefined }
+    }
+    expect(getProtection(tab, settings, false)).toBeNull()
   })
 })
 

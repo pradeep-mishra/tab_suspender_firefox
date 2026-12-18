@@ -29,7 +29,16 @@ describe('normalizePattern', () => {
     ['file:///*', 'file:///*'],
     ['file:///', 'file:///*'],
     ['FILE:///Users/Me/My Notes/', 'file:///Users/Me/My%20Notes'],
-    ['file:///C:/Users/x/*', 'file:///C:/Users/x/*']
+    ['file:///C:/Users/x/*', 'file:///C:/Users/x/*'],
+    // Local paths pasted without file://.
+    ['/Users/me/notes/', 'file:///Users/me/notes'],
+    ['C:\\Users\\me\\notes', 'file:///C:/Users/me/notes'],
+    ['c:/Users/me', 'file:///c:/Users/me'],
+    ['file:///C:\\Users\\me', 'file:///C:/Users/me'],
+    // IPv6 addresses.
+    ['[::1]', '[::1]'],
+    ['http://[::1]:3000/app', '[::1]/app'],
+    ['[2001:DB8::1]', '[2001:db8::1]']
   ])('%s → %s', (input, expected) => {
     expect(normalizePattern(input)).toBe(expected)
   })
@@ -44,7 +53,13 @@ describe('normalizePattern', () => {
     'http://',
     'ftp://example.com',
     'foo*.com',
-    `example.com/${'a'.repeat(2048)}`
+    `example.com/${'a'.repeat(2048)}`,
+    // A backslash is never part of a site address; don't cut the input there.
+    'example.com\\docs',
+    '\\\\server\\share',
+    '*.[::1]',
+    // Fits before encoding, too long after: would vanish on the next load.
+    `example.com/${'é'.repeat(700)}`
   ])('rejects %j', (input) => {
     expect(normalizePattern(input)).toBeNull()
   })
@@ -54,6 +69,8 @@ describe('normalizePattern', () => {
       'example.com/a%20b',
       '*.x.com/q/*',
       'file:///Users/Me/My%20Notes',
+      'file:///C:/Users/me',
+      '[::1]/app',
       '*'
     ]) {
       expect(normalizePattern(p)).toBe(p)
@@ -128,6 +145,13 @@ describe('findMatchingPattern', () => {
       expect(findMatchingPattern('https://a.com/team/login', anyLogin)).toBe(
         anyLogin[0]
       )
+    })
+
+    it('matches IPv6 hosts', () => {
+      expect(findMatchingPattern('http://[::1]:3000/app/x', ['[::1]'])).toBe(
+        '[::1]'
+      )
+      expect(findMatchingPattern('http://[::2]/', ['[::1]'])).toBeUndefined()
     })
 
     it('* alone matches every website but not local files', () => {
