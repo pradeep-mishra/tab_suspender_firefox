@@ -10,11 +10,25 @@ export interface TabSnapshot {
   readonly audible?: boolean | undefined
   readonly url?: string | undefined
   readonly lastAccessed?: number | undefined
+  /** Firefox only: camera, microphone or screen in use by the page. */
+  readonly sharingState?: SharingState | undefined
+}
+
+export interface SharingState {
+  readonly camera?: boolean | undefined
+  readonly microphone?: boolean | undefined
+  readonly screen?: string | undefined
 }
 
 /** Why a tab is not eligible for suspension, in display priority order. */
 export type Protection =
-  'paused' | 'restricted' | 'keepAwake' | 'whitelisted' | 'pinned' | 'audible'
+  | 'paused'
+  | 'restricted'
+  | 'keepAwake'
+  | 'whitelisted'
+  | 'sharing'
+  | 'pinned'
+  | 'audible'
 
 const SUSPENDABLE_PROTOCOLS = new Set(['http:', 'https:', 'file:'])
 const WEB_PROTOCOLS = new Set(['http:', 'https:'])
@@ -53,9 +67,15 @@ export function getProtection(
   if (findMatchingPattern(tab.url, settings.whitelist)) {
     return 'whitelisted'
   }
+  // Discarding would drop a call or a screen share, even a muted one.
+  if (isSharing(tab.sharingState)) return 'sharing'
   if (settings.skipPinned && tab.pinned) return 'pinned'
   if (settings.skipAudible && tab.audible) return 'audible'
   return null
+}
+
+function isSharing(state: SharingState | undefined): boolean {
+  return Boolean(state && (state.camera || state.microphone || state.screen))
 }
 
 /**

@@ -14,6 +14,7 @@ const PROTECTION_STATUS: Record<Protection, Status> = {
   restricted: { message: 'statusRestricted', tone: 'neutral' },
   keepAwake: { message: 'statusKeepAwake', tone: 'ok' },
   whitelisted: { message: 'statusWhitelisted', tone: 'ok' },
+  sharing: { message: 'statusSharing', tone: 'ok' },
   pinned: { message: 'statusPinned', tone: 'ok' },
   audible: { message: 'statusAudible', tone: 'ok' }
 }
