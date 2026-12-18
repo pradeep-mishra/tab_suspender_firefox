@@ -5,7 +5,11 @@ import { pickTabToActivate } from '@/core/suspender'
 import { sweep } from '@/core/sweep'
 import { initBadgeStyle, refreshBadge } from '@/lib/badge'
 import { keepAwakeStore } from '@/lib/keep-awake'
-import { ensureMigrated, loadSettings } from '@/lib/settings-store'
+import {
+  ensureMigrated,
+  loadSettings,
+  watchSettings
+} from '@/lib/settings-store'
 
 const SWEEP_ALARM = 'sweep'
 /** Chrome's floor for alarms; the effective delay is timeout + up to 30 s. */
@@ -23,6 +27,7 @@ export default defineBackground(() => {
   initBadgeStyle().catch(logError('badge style'))
   updateBadge()
   browser.tabs.onCreated.addListener(updateBadge)
+  watchSettings(updateBadge)
   browser.tabs.onUpdated.addListener((_tabId, changeInfo) => {
     if (changeInfo.discarded !== undefined) updateBadge()
   })

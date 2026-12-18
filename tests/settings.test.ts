@@ -65,6 +65,7 @@ describe('migrateLegacySettings', () => {
       timeoutMs: 30_000,
       skipPinned: false,
       skipAudible: true,
+      showBadge: true,
       whitelist: ['github.com', 'localhost']
     })
   })
@@ -75,8 +76,17 @@ describe('migrateLegacySettings', () => {
       timeoutMs: 900_000,
       skipPinned: false,
       skipAudible: false,
+      showBadge: true,
       whitelist: []
     })
+  })
+})
+
+describe('showBadge', () => {
+  it('defaults to on and reads a stored choice', () => {
+    expect(parseSettings({}).showBadge).toBe(true)
+    expect(parseSettings({ showBadge: false }).showBadge).toBe(false)
+    expect(parseSettings({ showBadge: 'no' }).showBadge).toBe(true)
   })
 })
 
@@ -97,6 +107,7 @@ describe('resolveLegacySettings', () => {
       timeoutMs: 60_000,
       skipPinned: false,
       skipAudible: false,
+      showBadge: true,
       whitelist: ['a.com']
     })
   })

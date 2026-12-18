@@ -60,6 +60,7 @@ const ui = {
   timeoutSelect: byId('timeout-select', HTMLSelectElement),
   skipPinnedSwitch: byId('skip-pinned-switch', HTMLButtonElement),
   skipAudibleSwitch: byId('skip-audible-switch', HTMLButtonElement),
+  showBadgeSwitch: byId('show-badge-switch', HTMLButtonElement),
   openWhitelist: byId('open-whitelist', HTMLButtonElement),
   whitelistView: byId('whitelist-view', HTMLDivElement),
   closeWhitelist: byId('close-whitelist', HTMLButtonElement),
@@ -151,6 +152,7 @@ function renderAllTabs(): void {
   ui.timeoutSelect.value = String(settings.timeoutMs)
   setSwitch(ui.skipPinnedSwitch, settings.skipPinned)
   setSwitch(ui.skipAudibleSwitch, settings.skipAudible)
+  setSwitch(ui.showBadgeSwitch, settings.showBadge)
 
   const count = settings.whitelist.length
   const countText =
@@ -278,6 +280,9 @@ function bindEvents(): void {
   )
   onClick(ui.skipAudibleSwitch, () =>
     saveSettings({ skipAudible: !state.settings.skipAudible })
+  )
+  onClick(ui.showBadgeSwitch, () =>
+    saveSettings({ showBadge: !state.settings.showBadge })
   )
   onClick(ui.keepAwakeSwitch, toggleKeepAwake)
   onClick(ui.neverSuspendSwitch, toggleNeverSuspend)

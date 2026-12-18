@@ -7,6 +7,8 @@ export interface Settings {
   readonly timeoutMs: number
   readonly skipPinned: boolean
   readonly skipAudible: boolean
+  /** Suspended-tab count on the toolbar icon. */
+  readonly showBadge: boolean
   /** Host patterns: "example.com" or "*.example.com". */
   readonly whitelist: readonly string[]
 }
@@ -16,6 +18,7 @@ export const DEFAULT_SETTINGS: Settings = {
   timeoutMs: DEFAULT_TIMEOUT_MS,
   skipPinned: true,
   skipAudible: true,
+  showBadge: true,
   whitelist: []
 }
 
@@ -30,6 +33,7 @@ export function parseSettings(raw: unknown): Settings {
         : normalizeTimeout(record.timeoutMs),
     skipPinned: readBoolean(record.skipPinned, DEFAULT_SETTINGS.skipPinned),
     skipAudible: readBoolean(record.skipAudible, DEFAULT_SETTINGS.skipAudible),
+    showBadge: readBoolean(record.showBadge, DEFAULT_SETTINGS.showBadge),
     whitelist: Array.isArray(record.whitelist)
       ? sanitizePatterns(record.whitelist)
       : DEFAULT_SETTINGS.whitelist
@@ -62,6 +66,7 @@ export function migrateLegacySettings(legacy: LegacyStorage): Settings | null {
     timeoutMs: normalizeTimeout(legacy.timeoutCount),
     skipPinned: legacy.pinned === 'true',
     skipAudible: legacy.audible === 'true',
+    showBadge: DEFAULT_SETTINGS.showBadge,
     whitelist:
       typeof legacy.whitelisted === 'string'
         ? sanitizePatterns(legacy.whitelisted.split(';'))

@@ -1,10 +1,11 @@
 import { browser } from 'wxt/browser'
 import { BADGE_BACKGROUND, BADGE_TEXT_COLOR, badgeText } from '@/core/badge'
+import { loadSettings } from './settings-store'
 
 let pending: Promise<void> | null = null
 let rerun = false
 
-/** Shows the number of suspended (discarded) tabs on the toolbar icon. */
+/** Shows the number of suspended (discarded) tabs on the toolbar icon, if enabled. */
 export function refreshBadge(): Promise<void> {
   // Tab events arrive in bursts; coalesce them into at most one extra query.
   if (pending) {
@@ -14,8 +15,11 @@ export function refreshBadge(): Promise<void> {
   pending = (async () => {
     do {
       rerun = false
-      const tabs = await browser.tabs.query({ discarded: true })
-      await browser.action.setBadgeText({ text: badgeText(tabs.length) })
+      const { showBadge } = await loadSettings()
+      const count = showBadge
+        ? (await browser.tabs.query({ discarded: true })).length
+        : 0
+      await browser.action.setBadgeText({ text: badgeText(count) })
     } while (needsRerun())
   })().finally(() => {
     pending = null

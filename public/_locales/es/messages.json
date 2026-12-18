@@ -179,5 +179,8 @@
   },
   "timeout_7d": {
     "message": "7 días"
+  },
+  "showBadge": {
+    "message": "Mostrar el número de suspendidas en el icono"
   }
 }

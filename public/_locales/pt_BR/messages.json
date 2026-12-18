@@ -179,5 +179,8 @@
   },
   "timeout_7d": {
     "message": "7 dias"
+  },
+  "showBadge": {
+    "message": "Mostrar o número de abas suspensas no ícone"
   }
 }

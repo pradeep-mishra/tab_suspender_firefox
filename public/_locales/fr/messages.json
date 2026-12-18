@@ -179,5 +179,8 @@
   },
   "timeout_7d": {
     "message": "7 jours"
+  },
+  "showBadge": {
+    "message": "Afficher le nombre d'onglets suspendus sur l'icône"
   }
 }
