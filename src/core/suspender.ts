@@ -10,6 +10,8 @@ export interface TabSnapshot {
   readonly audible?: boolean | undefined
   readonly url?: string | undefined
   readonly lastAccessed?: number | undefined
+  /** When the tab last stopped playing audio, if we saw it happen. */
+  readonly lastAudible?: number | undefined
 }
 
 /** Why a tab is not eligible for suspension, in display priority order. */
@@ -71,7 +73,11 @@ export function isDueForSuspension(
   if (tab.active || tab.discarded || tab.lastAccessed === undefined) {
     return false
   }
-  if (now - tab.lastAccessed < settings.timeoutMs) return false
+  // With "skip audio" on, a tab that just stopped playing (a paused video,
+  // often in picture-in-picture) gets a fresh timeout from that moment.
+  const lastAudible = settings.skipAudible ? (tab.lastAudible ?? 0) : 0
+  const idleSince = Math.max(tab.lastAccessed, lastAudible)
+  if (now - idleSince < settings.timeoutMs) return false
   return getProtection(tab, settings, false) === null
 }
 
