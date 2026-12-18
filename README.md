@@ -59,6 +59,21 @@ Settings from v1.x are migrated automatically on update.
 
 Pushing a `v*` tag makes CI attach both zips to the GitHub release.
 
+## FAQ
+
+**I can't find the extension's settings.**
+Click the puzzle-piece (Extensions) button in the toolbar, then pin New Tab
+Suspender. Its icon then stays on the toolbar; click it to open the settings.
+
+**Suspended tabs have grey, faded icons in Firefox.**
+Firefox does this, not the extension. To keep icons in colour, open
+`about:config` and set `browser.tabs.fadeOutExplicitlyUnloadedTabs` to `false`.
+
+**Why does a tab reload when I open it?**
+Suspending uses the browser's own tab discarding: the page is unloaded to free
+memory and loads again when you return. Unsaved form input may be lost, so keep
+such tabs awake or whitelist the site.
+
 ## License
 
 MIT
