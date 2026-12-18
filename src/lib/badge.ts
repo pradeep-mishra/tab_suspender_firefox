@@ -38,3 +38,14 @@ export async function initBadgeStyle(): Promise<void> {
     browser.action.setBadgeTextColor({ color: BADGE_TEXT_COLOR })
   ])
 }
+
+/** Briefly shows `text` on the icon for one tab, then returns to the count. */
+export async function flashTabBadge(tabId: number, text: string) {
+  await browser.action.setBadgeText({ tabId, text })
+  setTimeout(() => {
+    // null clears the per-tab text (documented, but missing from the typings).
+    browser.action
+      .setBadgeText({ tabId, text: null as unknown as string })
+      .catch(() => undefined) // The tab may be gone.
+  }, 1500)
+}

@@ -8,7 +8,7 @@ import {
 } from '@/core/messages'
 import { pickTabsToSuspendNow, pickTabToActivate } from '@/core/suspender'
 import { sweep } from '@/core/sweep'
-import { initBadgeStyle, refreshBadge } from '@/lib/badge'
+import { flashTabBadge, initBadgeStyle, refreshBadge } from '@/lib/badge'
 import { keepAwakeStore } from '@/lib/keep-awake'
 import {
   ensureMigrated,
@@ -40,6 +40,10 @@ export default defineBackground(() => {
   browser.tabs.onRemoved.addListener((tabId) => {
     keepAwakeStore.forget(tabId).catch(logError('keep-awake cleanup'))
     updateBadge()
+  })
+
+  browser.commands.onCommand.addListener((command) => {
+    runCommand(command).catch(logError(`shortcut ${command}`))
   })
 
   browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -74,6 +78,24 @@ async function runSweep(): Promise<void> {
     },
     now: () => Date.now()
   })
+}
+
+/** Keyboard shortcuts, acting on the focused window's current tab. */
+async function runCommand(command: string): Promise<void> {
+  const [tab] = await browser.tabs.query({
+    active: true,
+    lastFocusedWindow: true
+  })
+  if (tab?.id === undefined) return
+  if (command === 'toggle-keep-awake') {
+    const keptAwake = !(await keepAwakeStore.isKeptAwake(tab.id))
+    await keepAwakeStore.setKeptAwake(tab.id, keptAwake)
+    await flashTabBadge(tab.id, keptAwake ? '✓' : '✕')
+    return
+  }
+  if (!(await loadSettings()).enabled) return // Paused, as in the popup.
+  if (command === 'suspend-tab') await suspendTab(tab.id)
+  else if (command === 'suspend-window') await suspendWindow(tab.windowId)
 }
 
 function handleRequest(

@@ -196,5 +196,14 @@
         "content": "$1"
       }
     }
+  },
+  "cmdSuspendTab": {
+    "message": "Suspender o separador atual"
+  },
+  "cmdToggleKeepAwake": {
+    "message": "Manter o separador atual ativo (liga/desliga)"
+  },
+  "cmdSuspendWindow": {
+    "message": "Suspender os outros separadores desta janela"
   }
 }

@@ -29,6 +29,23 @@ export default defineConfig({
       // Chrome has no equivalent.
       ...(browser === 'firefox' ? { default_area: 'navbar' } : {})
     },
+    // Users can change these in about:addons → Manage Extension Shortcuts
+    // (Firefox) or chrome://extensions/shortcuts (Chrome). #20
+    commands: {
+      _execute_action: { suggested_key: { default: 'Alt+Shift+S' } },
+      'suspend-tab': {
+        suggested_key: { default: 'Alt+Shift+D' },
+        description: '__MSG_cmdSuspendTab__'
+      },
+      'toggle-keep-awake': {
+        suggested_key: { default: 'Alt+Shift+K' },
+        description: '__MSG_cmdToggleKeepAwake__'
+      },
+      'suspend-window': {
+        suggested_key: { default: 'Alt+Shift+W' },
+        description: '__MSG_cmdSuspendWindow__'
+      }
+    },
     permissions: [
       'tabs',
       'storage',

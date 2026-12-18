@@ -4,10 +4,16 @@ A lightweight extension that suspends inactive tabs using the browser's native
 discard API, for **Firefox** and **Chrome** from one TypeScript codebase.
 
 - Suspends background tabs after a chosen idle time (30 seconds to 7 days)
-- "Suspend now" for the current tab
+- "Suspend now" for the current tab, or all other tabs in the window
 - Keep a single tab awake, or whitelist sites (`example.com`, `*.example.com`)
 - Optionally skip pinned tabs and tabs playing audio
-- Toolbar badge shows how many tabs are suspended (hidden at 0)
+- Toolbar badge shows how many tabs are suspended (hidden at 0, can be turned off)
+- Keyboard shortcuts (change them in Firefox's "Manage Extension Shortcuts" or
+  `chrome://extensions/shortcuts`):
+  - <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> open the popup
+  - <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> suspend the current tab
+  - <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd> keep the current tab awake (on/off)
+  - <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd> suspend other tabs in the window
 - English, Spanish, French, Hindi, Russian, Portuguese (Brazil and Portugal)
 
 ## Requirements

@@ -196,5 +196,14 @@
         "content": "$1"
       }
     }
+  },
+  "cmdSuspendTab": {
+    "message": "Suspender a aba atual"
+  },
+  "cmdToggleKeepAwake": {
+    "message": "Manter a aba atual ativa (liga/desliga)"
+  },
+  "cmdSuspendWindow": {
+    "message": "Suspender as outras abas desta janela"
   }
 }

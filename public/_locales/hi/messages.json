@@ -196,5 +196,14 @@
         "content": "$1"
       }
     }
+  },
+  "cmdSuspendTab": {
+    "message": "वर्तमान टैब निलंबित करें"
+  },
+  "cmdToggleKeepAwake": {
+    "message": "वर्तमान टैब को सक्रिय रखें (चालू/बंद)"
+  },
+  "cmdSuspendWindow": {
+    "message": "इस विंडो के अन्य टैब निलंबित करें"
   }
 }
