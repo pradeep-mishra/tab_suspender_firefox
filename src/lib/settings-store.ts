@@ -1,14 +1,15 @@
 import { browser } from 'wxt/browser'
 import {
   LEGACY_KEYS,
-  migrateLegacySettings,
   parseSettings,
+  resolveLegacySettings,
   type Settings
 } from '@/core/settings'
 
 const SETTINGS_KEY = 'settings'
 
 export async function loadSettings(): Promise<Settings> {
+  await ensureMigrated()
   const stored = await browser.storage.local.get(SETTINGS_KEY)
   return parseSettings(stored[SETTINGS_KEY])
 }
@@ -38,13 +39,26 @@ export function watchSettings(
   }
 }
 
-/** One-time move from v1.x's per-key strings to the single settings object. */
-export async function migrateLegacyStorage(): Promise<void> {
+let migration: Promise<void> | null = null
+
+/**
+ * Moves v1.x data (per-key strings) into the settings object, once per
+ * context. Runs before every first read instead of relying on onInstalled,
+ * which did not always fire on the update to 2.0 (issue #26).
+ */
+export function ensureMigrated(): Promise<void> {
+  migration ??= migrateLegacyStorage().catch((error: unknown) => {
+    migration = null // Retry on the next read.
+    throw error
+  })
+  return migration
+}
+
+async function migrateLegacyStorage(): Promise<void> {
   const keys = [SETTINGS_KEY, ...LEGACY_KEYS]
   const stored: Record<string, unknown> = await browser.storage.local.get(keys)
-  if (stored[SETTINGS_KEY] === undefined) {
-    const migrated = migrateLegacySettings(stored)
-    if (migrated) await browser.storage.local.set({ [SETTINGS_KEY]: migrated })
-  }
+  const resolved = resolveLegacySettings(stored[SETTINGS_KEY], stored)
+  if (!resolved) return
+  await browser.storage.local.set({ [SETTINGS_KEY]: resolved })
   await browser.storage.local.remove([...LEGACY_KEYS])
 }

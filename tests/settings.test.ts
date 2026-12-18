@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_SETTINGS,
   migrateLegacySettings,
+  resolveLegacySettings,
   parseSettings
 } from '@/core/settings'
 import { normalizeTimeout } from '@/core/timeouts'
@@ -76,5 +77,42 @@ describe('migrateLegacySettings', () => {
       skipAudible: false,
       whitelist: []
     })
+  })
+})
+
+describe('resolveLegacySettings', () => {
+  it('does nothing without v1 data', () => {
+    expect(resolveLegacySettings(undefined, {})).toBeNull()
+    expect(resolveLegacySettings({ enabled: false }, {})).toBeNull()
+  })
+
+  it('migrates fully when there are no v2 settings yet', () => {
+    expect(
+      resolveLegacySettings(undefined, {
+        whitelisted: 'a.com;',
+        timeoutCount: '60000'
+      })
+    ).toEqual({
+      enabled: true,
+      timeoutMs: 60_000,
+      skipPinned: false,
+      skipAudible: false,
+      whitelist: ['a.com']
+    })
+  })
+
+  it('keeps v2 settings but recovers the v1 whitelist (issue #26)', () => {
+    const current = {
+      ...DEFAULT_SETTINGS,
+      enabled: false,
+      whitelist: ['b.com', 'a.com']
+    }
+    expect(
+      resolveLegacySettings(current, {
+        whitelisted: 'a.com;c.org;',
+        timeoutCount: '5000',
+        suspendApp: 'true'
+      })
+    ).toEqual({ ...current, whitelist: ['b.com', 'a.com', 'c.org'] })
   })
 })
