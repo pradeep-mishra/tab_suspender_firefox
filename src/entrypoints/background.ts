@@ -1,7 +1,12 @@
 import { browser } from 'wxt/browser'
 import { defineBackground } from 'wxt/utils/define-background'
-import { isSuspendTabRequest, type SuspendTabResult } from '@/core/messages'
-import { pickTabToActivate } from '@/core/suspender'
+import {
+  isBackgroundRequest,
+  type BackgroundRequest,
+  type SuspendTabResult,
+  type SuspendWindowResult
+} from '@/core/messages'
+import { pickTabsToSuspendNow, pickTabToActivate } from '@/core/suspender'
 import { sweep } from '@/core/sweep'
 import { initBadgeStyle, refreshBadge } from '@/lib/badge'
 import { keepAwakeStore } from '@/lib/keep-awake'
@@ -39,10 +44,10 @@ export default defineBackground(() => {
 
   browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
     // Only our own pages may ask; there are no content scripts or external connections.
-    if (sender.id !== browser.runtime.id || !isSuspendTabRequest(message)) {
+    if (sender.id !== browser.runtime.id || !isBackgroundRequest(message)) {
       return false
     }
-    void suspendTab(message.tabId).then(sendResponse)
+    void handleRequest(message).then(sendResponse)
     return true // Keeps the channel open for the async response.
   })
 })
@@ -69,6 +74,37 @@ async function runSweep(): Promise<void> {
     },
     now: () => Date.now()
   })
+}
+
+function handleRequest(
+  request: BackgroundRequest
+): Promise<SuspendTabResult | SuspendWindowResult> {
+  return request.type === 'suspend-tab'
+    ? suspendTab(request.tabId)
+    : suspendWindow(request.windowId)
+}
+
+/** "Suspend other tabs": every background tab in the window no rule protects. */
+async function suspendWindow(windowId: number): Promise<SuspendWindowResult> {
+  const [tabs, settings] = await Promise.all([
+    browser.tabs.query({ windowId }),
+    loadSettings()
+  ])
+  if (!settings.enabled) return { count: 0 }
+  const keptAwake = new Set<number>()
+  await Promise.all(
+    tabs.map(async ({ id }) => {
+      if (id !== undefined && (await keepAwakeStore.isKeptAwake(id))) {
+        keptAwake.add(id)
+      }
+    })
+  )
+  const results = await Promise.allSettled(
+    pickTabsToSuspendNow(tabs, settings, keptAwake).map((id) =>
+      browser.tabs.discard(id)
+    )
+  )
+  return { count: results.filter((r) => r.status === 'fulfilled').length }
 }
 
 /** Manual "Suspend now". Works even on the active tab by switching away first. */

@@ -182,5 +182,19 @@
   },
   "showBadge": {
     "message": "Mostrar o número de separadores suspensos no ícone"
+  },
+  "otherTabs": {
+    "message": "Outros separadores desta janela"
+  },
+  "suspend": {
+    "message": "Suspender"
+  },
+  "tabsSuspendedCount": {
+    "message": "Separadores suspensos: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   }
 }

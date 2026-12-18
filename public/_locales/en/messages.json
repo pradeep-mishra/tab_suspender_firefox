@@ -182,5 +182,19 @@
   },
   "showBadge": {
     "message": "Show suspended count on icon"
+  },
+  "otherTabs": {
+    "message": "Other tabs in this window"
+  },
+  "suspend": {
+    "message": "Suspend"
+  },
+  "tabsSuspendedCount": {
+    "message": "Tabs suspended: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   }
 }

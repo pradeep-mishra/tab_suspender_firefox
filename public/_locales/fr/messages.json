@@ -182,5 +182,19 @@
   },
   "showBadge": {
     "message": "Afficher le nombre d'onglets suspendus sur l'icône"
+  },
+  "otherTabs": {
+    "message": "Autres onglets de cette fenêtre"
+  },
+  "suspend": {
+    "message": "Suspendre"
+  },
+  "tabsSuspendedCount": {
+    "message": "Onglets suspendus : $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   }
 }

@@ -182,5 +182,19 @@
   },
   "showBadge": {
     "message": "Mostrar el número de suspendidas en el icono"
+  },
+  "otherTabs": {
+    "message": "Otras pestañas de esta ventana"
+  },
+  "suspend": {
+    "message": "Suspender"
+  },
+  "tabsSuspendedCount": {
+    "message": "Pestañas suspendidas: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   }
 }

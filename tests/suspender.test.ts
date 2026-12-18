@@ -5,6 +5,7 @@ import {
   getProtection,
   getWebHostname,
   isDueForSuspension,
+  pickTabsToSuspendNow,
   pickTabToActivate,
   type TabSnapshot
 } from '@/core/suspender'
@@ -119,5 +120,43 @@ describe('describeStatus', () => {
       tone: 'ok'
     })
     expect(describeStatus(null, null).message).toBe('statusWillSuspend')
+  })
+})
+
+describe('pickTabsToSuspendNow', () => {
+  const t = (id: number, extra: Partial<TabSnapshot> = {}): TabSnapshot => ({
+    id,
+    active: false,
+    discarded: false,
+    pinned: false,
+    audible: false,
+    url: `https://site${id}.com/`,
+    lastAccessed: NOW,
+    ...extra
+  })
+  const settings: Settings = {
+    ...DEFAULT_SETTINGS,
+    enabled: false,
+    whitelist: ['site5.com']
+  }
+
+  it('picks loaded background tabs, ignoring the timeout', () => {
+    expect(pickTabsToSuspendNow([t(1), t(2)], settings, new Set())).toEqual([
+      1, 2
+    ])
+  })
+
+  it('skips the active, discarded, protected and browser tabs', () => {
+    const tabs = [
+      t(1, { active: true }),
+      t(2, { discarded: true }),
+      t(3, { pinned: true }),
+      t(4, { audible: true }),
+      t(5),
+      t(6),
+      t(7, { url: 'about:config' }),
+      t(8)
+    ]
+    expect(pickTabsToSuspendNow(tabs, settings, new Set([6]))).toEqual([8])
   })
 })

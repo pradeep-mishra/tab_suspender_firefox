@@ -182,5 +182,19 @@
   },
   "showBadge": {
     "message": "Показывать число выгруженных на значке"
+  },
+  "otherTabs": {
+    "message": "Другие вкладки в этом окне"
+  },
+  "suspend": {
+    "message": "Выгрузить"
+  },
+  "tabsSuspendedCount": {
+    "message": "Выгружено вкладок: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   }
 }

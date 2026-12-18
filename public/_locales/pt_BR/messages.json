@@ -182,5 +182,19 @@
   },
   "showBadge": {
     "message": "Mostrar o número de abas suspensas no ícone"
+  },
+  "otherTabs": {
+    "message": "Outras abas desta janela"
+  },
+  "suspend": {
+    "message": "Suspender"
+  },
+  "tabsSuspendedCount": {
+    "message": "Abas suspensas: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   }
 }

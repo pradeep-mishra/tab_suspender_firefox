@@ -182,5 +182,19 @@
   },
   "showBadge": {
     "message": "आइकन पर निलंबित टैब की संख्या दिखाएँ"
+  },
+  "otherTabs": {
+    "message": "इस विंडो के अन्य टैब"
+  },
+  "suspend": {
+    "message": "निलंबित करें"
+  },
+  "tabsSuspendedCount": {
+    "message": "निलंबित टैब: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   }
 }
