@@ -8,7 +8,7 @@ discard API, for **Firefox** and **Chrome** from one TypeScript codebase.
 - Keep a single tab awake, or whitelist sites (`example.com`, `*.example.com`)
 - Optionally skip pinned tabs and tabs playing audio
 - Toolbar badge shows how many tabs are suspended (hidden at 0)
-- English, Spanish, French, Hindi, Russian
+- English, Spanish, French, Hindi, Russian, Portuguese (Brazil and Portugal)
 
 ## Requirements
 
