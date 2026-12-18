@@ -23,7 +23,11 @@ export default defineConfig({
       default_icon: {
         16: 'icons/icon-16.png',
         32: 'icons/icon-32.png'
-      }
+      },
+      // Firefox hides new extension icons in the extensions menu; put ours on
+      // the toolbar at install so people can find the settings (#22).
+      // Chrome has no equivalent.
+      ...(browser === 'firefox' ? { default_area: 'navbar' } : {})
     },
     permissions: [
       'tabs',
