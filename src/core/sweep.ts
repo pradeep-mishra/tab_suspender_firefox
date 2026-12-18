@@ -6,6 +6,8 @@ export interface SweepDeps {
   /** Background tabs that are not discarded yet. */
   queryCandidates(): Promise<readonly TabSnapshot[]>
   isKeptAwake(tabId: number): Promise<boolean>
+  /** When each tab last stopped playing audio, by tab id. */
+  lastAudibleTimes(): Promise<ReadonlyMap<number, number>>
   discard(tabId: number): Promise<void>
   now(): number
 }
@@ -20,9 +22,18 @@ export async function sweep(deps: SweepDeps): Promise<number[]> {
   if (!settings.enabled) return []
 
   const now = deps.now()
-  const due = (await deps.queryCandidates()).filter(
+  const [candidates, lastAudible] = await Promise.all([
+    deps.queryCandidates(),
+    deps.lastAudibleTimes()
+  ])
+  const due = candidates.filter(
     (tab): tab is TabSnapshot & { id: number } =>
-      tab.id !== undefined && isDueForSuspension(tab, settings, now)
+      tab.id !== undefined &&
+      isDueForSuspension(
+        { ...tab, lastAudible: lastAudible.get(tab.id) },
+        settings,
+        now
+      )
   )
 
   const results = await Promise.allSettled(

@@ -30,6 +30,7 @@ function deps(
       Promise.resolve({ ...DEFAULT_SETTINGS, timeoutMs: 60_000, ...settings }),
     queryCandidates: () => Promise.resolve(tabs),
     isKeptAwake: () => Promise.resolve(false),
+    lastAudibleTimes: () => Promise.resolve(new Map()),
     discard,
     now: () => NOW,
     ...overrides
@@ -63,5 +64,29 @@ describe('sweep', () => {
         id === 1 ? Promise.reject(new Error('gone')) : Promise.resolve()
     })
     expect(await sweep(all)).toEqual([2])
+  })
+
+  it('restarts the timeout when a tab stops playing audio', async () => {
+    // Watched for a long time in picture-in-picture, paused 10 s ago.
+    const { all } = deps([tab(1, 600_000), tab(2, 600_000)], {
+      lastAudibleTimes: () => Promise.resolve(new Map([[1, NOW - 10_000]]))
+    })
+    expect(await sweep(all)).toEqual([2])
+  })
+
+  it('suspends once the timeout passes after audio stopped', async () => {
+    const { all } = deps([tab(1, 600_000)], {
+      lastAudibleTimes: () => Promise.resolve(new Map([[1, NOW - 90_000]]))
+    })
+    expect(await sweep(all)).toEqual([1])
+  })
+
+  it('ignores recent audio when skip audio is off', async () => {
+    const { all } = deps(
+      [tab(1, 600_000)],
+      { lastAudibleTimes: () => Promise.resolve(new Map([[1, NOW - 10_000]])) },
+      { skipAudible: false }
+    )
+    expect(await sweep(all)).toEqual([1])
   })
 })

@@ -3,6 +3,11 @@ import { defineBackground } from 'wxt/utils/define-background'
 import { isSuspendTabRequest, type SuspendTabResult } from '@/core/messages'
 import { pickTabToActivate } from '@/core/suspender'
 import { sweep } from '@/core/sweep'
+import {
+  forgetAudio,
+  lastAudibleTimes,
+  recordAudioStopped
+} from '@/lib/audio-history'
 import { initBadgeStyle, refreshBadge } from '@/lib/badge'
 import { keepAwakeStore } from '@/lib/keep-awake'
 import { ensureMigrated, loadSettings } from '@/lib/settings-store'
@@ -23,12 +28,16 @@ export default defineBackground(() => {
   initBadgeStyle().catch(logError('badge style'))
   updateBadge()
   browser.tabs.onCreated.addListener(updateBadge)
-  browser.tabs.onUpdated.addListener((_tabId, changeInfo) => {
+  browser.tabs.onUpdated.addListener((tabId, changeInfo) => {
     if (changeInfo.discarded !== undefined) updateBadge()
+    if (changeInfo.audible === false) {
+      recordAudioStopped(tabId, Date.now()).catch(logError('audio history'))
+    }
   })
 
   browser.tabs.onRemoved.addListener((tabId) => {
     keepAwakeStore.forget(tabId).catch(logError('keep-awake cleanup'))
+    forgetAudio(tabId).catch(logError('audio history cleanup'))
     updateBadge()
   })
 
@@ -59,6 +68,7 @@ async function runSweep(): Promise<void> {
     queryCandidates: () =>
       browser.tabs.query({ active: false, discarded: false }),
     isKeptAwake: (tabId) => keepAwakeStore.isKeptAwake(tabId),
+    lastAudibleTimes,
     discard: async (tabId) => {
       await browser.tabs.discard(tabId)
     },
