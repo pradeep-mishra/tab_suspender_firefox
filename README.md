@@ -8,7 +8,9 @@ discard API, for **Firefox** and **Chrome** from one TypeScript codebase.
 - Keep a single tab awake, or whitelist sites: `example.com`, `*.example.com`
   (with subdomains), `example.com/docs` (a section), `*` as a wildcard
   (`*.example.com/questions/*`, or `*` for every site), `file:///*` (local files)
-- Optionally skip pinned tabs and tabs playing audio
+- Optionally skip pinned tabs and tabs playing audio (a paused video gets a
+  fresh timeout, so picture-in-picture isn't cut off)
+- Never suspends a tab using your camera, microphone or screen (Firefox)
 - Toolbar badge shows how many tabs are suspended (hidden at 0, can be turned off)
 - Keyboard shortcuts (change them in Firefox's "Manage Extension Shortcuts" or
   `chrome://extensions/shortcuts`). On Mac, use <kbd>Ctrl</kbd>+<kbd>Shift</kbd>
