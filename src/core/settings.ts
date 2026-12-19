@@ -7,7 +7,9 @@ export interface Settings {
   readonly timeoutMs: number
   readonly skipPinned: boolean
   readonly skipAudible: boolean
-  /** Host patterns: "example.com" or "*.example.com". */
+  /** Suspended-tab count on the toolbar icon. */
+  readonly showBadge: boolean
+  /** Site, path and local-file patterns; see core/whitelist.ts. */
   readonly whitelist: readonly string[]
 }
 
@@ -16,6 +18,7 @@ export const DEFAULT_SETTINGS: Settings = {
   timeoutMs: DEFAULT_TIMEOUT_MS,
   skipPinned: true,
   skipAudible: true,
+  showBadge: true,
   whitelist: []
 }
 
@@ -30,6 +33,7 @@ export function parseSettings(raw: unknown): Settings {
         : normalizeTimeout(record.timeoutMs),
     skipPinned: readBoolean(record.skipPinned, DEFAULT_SETTINGS.skipPinned),
     skipAudible: readBoolean(record.skipAudible, DEFAULT_SETTINGS.skipAudible),
+    showBadge: readBoolean(record.showBadge, DEFAULT_SETTINGS.showBadge),
     whitelist: Array.isArray(record.whitelist)
       ? sanitizePatterns(record.whitelist)
       : DEFAULT_SETTINGS.whitelist
@@ -62,10 +66,31 @@ export function migrateLegacySettings(legacy: LegacyStorage): Settings | null {
     timeoutMs: normalizeTimeout(legacy.timeoutCount),
     skipPinned: legacy.pinned === 'true',
     skipAudible: legacy.audible === 'true',
+    showBadge: DEFAULT_SETTINGS.showBadge,
     whitelist:
       typeof legacy.whitelisted === 'string'
         ? sanitizePatterns(legacy.whitelisted.split(';'))
         : []
+  }
+}
+
+/**
+ * Settings after folding in leftover v1 data, or null when there is none.
+ * If v2 settings already exist (the one-time migration was skipped, and the
+ * popup then saved defaults), they win, but the v1 whitelist is merged in so
+ * no site is lost.
+ */
+export function resolveLegacySettings(
+  current: unknown,
+  legacy: LegacyStorage
+): Settings | null {
+  const migrated = migrateLegacySettings(legacy)
+  if (!migrated) return null
+  if (current === undefined) return migrated
+  const settings = parseSettings(current)
+  return {
+    ...settings,
+    whitelist: sanitizePatterns([...settings.whitelist, ...migrated.whitelist])
   }
 }
 

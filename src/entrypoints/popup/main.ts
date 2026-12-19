@@ -1,6 +1,11 @@
 import './style.css'
 import { browser, type Browser } from 'wxt/browser'
-import type { SuspendTabRequest, SuspendTabResult } from '@/core/messages'
+import type {
+  SuspendTabRequest,
+  SuspendTabResult,
+  SuspendWindowRequest,
+  SuspendWindowResult
+} from '@/core/messages'
 import type { Settings } from '@/core/settings'
 import { describeStatus, type Notice } from '@/core/status'
 import {
@@ -12,7 +17,7 @@ import { TIMEOUT_OPTIONS, timeoutLabel } from '@/core/timeouts'
 import {
   addPattern,
   findMatchingPattern,
-  normalizeHostPattern,
+  normalizePattern,
   removePattern
 } from '@/core/whitelist'
 import { getFaviconSrc } from '@/lib/favicon'
@@ -30,6 +35,8 @@ interface PopupState {
   readonly keptAwake: boolean
   readonly view: 'main' | 'whitelist'
   readonly notice: Notice | null
+  /** Result of "Suspend other tabs", shown in place of its label. */
+  readonly windowSuspended: number | null
 }
 
 function byId<T extends HTMLElement>(
@@ -57,9 +64,12 @@ const ui = {
   keepAwakeSwitch: byId('keep-awake-switch', HTMLButtonElement),
   neverSuspendLabel: byId('never-suspend-label', HTMLSpanElement),
   neverSuspendSwitch: byId('never-suspend-switch', HTMLButtonElement),
+  otherTabsLabel: byId('other-tabs-label', HTMLSpanElement),
+  suspendWindow: byId('suspend-window', HTMLButtonElement),
   timeoutSelect: byId('timeout-select', HTMLSelectElement),
   skipPinnedSwitch: byId('skip-pinned-switch', HTMLButtonElement),
   skipAudibleSwitch: byId('skip-audible-switch', HTMLButtonElement),
+  showBadgeSwitch: byId('show-badge-switch', HTMLButtonElement),
   openWhitelist: byId('open-whitelist', HTMLButtonElement),
   whitelistView: byId('whitelist-view', HTMLDivElement),
   closeWhitelist: byId('close-whitelist', HTMLButtonElement),
@@ -135,22 +145,27 @@ function renderThisTab(): void {
   ui.tabControls.hidden = !suspendable
   setSwitch(ui.keepAwakeSwitch, keptAwake)
 
-  // A wildcard entry ("*.google.com") is managed in the whitelist view, not here.
-  const match = hostname
-    ? findMatchingPattern(hostname, settings.whitelist)
-    : undefined
+  // Wildcard and path entries are managed in the whitelist view, not here.
+  const sitePattern = getSitePattern(tab?.url)
+  const match = findMatchingPattern(tab?.url, settings.whitelist)
   ui.neverSuspendLabel.textContent = t('neverSuspendHost', hostname ?? '')
   setSwitch(ui.neverSuspendSwitch, match !== undefined)
   ui.neverSuspendSwitch.disabled =
-    !hostname || (match !== undefined && match !== hostname)
-  ui.neverSuspendSwitch.title = match && match !== hostname ? match : ''
+    !sitePattern || (match !== undefined && match !== sitePattern)
+  ui.neverSuspendSwitch.title = match && match !== sitePattern ? match : ''
 }
 
 function renderAllTabs(): void {
-  const { settings } = state
+  const { settings, windowSuspended } = state
+  ui.otherTabsLabel.textContent =
+    windowSuspended === null
+      ? t('otherTabs')
+      : t('tabsSuspendedCount', String(windowSuspended))
+  ui.suspendWindow.disabled = !settings.enabled
   ui.timeoutSelect.value = String(settings.timeoutMs)
   setSwitch(ui.skipPinnedSwitch, settings.skipPinned)
   setSwitch(ui.skipAudibleSwitch, settings.skipAudible)
+  setSwitch(ui.showBadgeSwitch, settings.showBadge)
 
   const count = settings.whitelist.length
   const countText =
@@ -163,11 +178,13 @@ function renderAllTabs(): void {
 function renderWhitelist(): void {
   const { whitelist } = state.settings
   const query = ui.whitelistInput.value.trim().toLowerCase()
-  const candidate = normalizeHostPattern(query)
+  const candidate = normalizePattern(ui.whitelistInput.value)
   const canAdd = candidate !== null && !whitelist.includes(candidate)
   ui.whitelistAdd.disabled = !canAdd
 
-  const visible = whitelist.filter((pattern) => pattern.includes(query))
+  const visible = whitelist.filter((pattern) =>
+    pattern.toLowerCase().includes(query)
+  )
   ui.whitelistList.replaceChildren(...visible.map(createWhitelistItem))
   ui.whitelistList.hidden = visible.length === 0
 
@@ -214,14 +231,20 @@ async function saveSettings(patch: Partial<Settings>): Promise<void> {
   setState({ settings: await updateSettings(patch), notice: null })
 }
 
+/** The whitelist entry for the tab's whole site, stored the way the list keeps it. */
+function getSitePattern(url: string | undefined): string | null {
+  const hostname = getWebHostname(url)
+  return hostname ? normalizePattern(hostname) : null
+}
+
 async function toggleNeverSuspend(): Promise<void> {
-  const hostname = getWebHostname(state.tab?.url)
-  if (!hostname) return
+  const pattern = getSitePattern(state.tab?.url)
+  if (!pattern) return
   const { whitelist } = state.settings
   await saveSettings({
-    whitelist: whitelist.includes(hostname)
-      ? removePattern(whitelist, hostname)
-      : addPattern(whitelist, hostname)
+    whitelist: whitelist.includes(pattern)
+      ? removePattern(whitelist, pattern)
+      : addPattern(whitelist, pattern)
   })
 }
 
@@ -238,16 +261,34 @@ async function suspendCurrentTab(): Promise<void> {
   if (tabId === undefined) return
   setState({ notice: 'suspending' })
   const request: SuspendTabRequest = { type: 'suspend-tab', tabId }
-  const result = await browser.runtime.sendMessage<
-    SuspendTabRequest,
-    SuspendTabResult
-  >(request)
-  if (result.ok) window.close()
-  else setState({ notice: result.reason })
+  // If the background can't be reached, say so rather than stay "suspending".
+  const result = await browser.runtime
+    .sendMessage<SuspendTabRequest, SuspendTabResult | undefined>(request)
+    .catch(() => undefined)
+  if (result?.ok) window.close()
+  else setState({ notice: result?.reason ?? 'failed' })
+}
+
+let windowNoticeTimer: ReturnType<typeof setTimeout> | undefined
+
+async function suspendOtherTabs(): Promise<void> {
+  const windowId = state.tab?.windowId
+  if (windowId === undefined) return
+  ui.suspendWindow.disabled = true
+  const request: SuspendWindowRequest = { type: 'suspend-window', windowId }
+  const result = await browser.runtime
+    .sendMessage<SuspendWindowRequest, SuspendWindowResult | undefined>(request)
+    .catch(() => undefined)
+  // On failure, show 0 and re-enable the button (render does both).
+  setState({ windowSuspended: result?.count ?? 0 })
+  clearTimeout(windowNoticeTimer)
+  windowNoticeTimer = setTimeout(() => {
+    setState({ windowSuspended: null })
+  }, 2500)
 }
 
 async function addWhitelistEntry(): Promise<void> {
-  const pattern = normalizeHostPattern(ui.whitelistInput.value)
+  const pattern = normalizePattern(ui.whitelistInput.value)
   if (!pattern) return
   ui.whitelistInput.value = ''
   await saveSettings({
@@ -279,9 +320,13 @@ function bindEvents(): void {
   onClick(ui.skipAudibleSwitch, () =>
     saveSettings({ skipAudible: !state.settings.skipAudible })
   )
+  onClick(ui.showBadgeSwitch, () =>
+    saveSettings({ showBadge: !state.settings.showBadge })
+  )
   onClick(ui.keepAwakeSwitch, toggleKeepAwake)
   onClick(ui.neverSuspendSwitch, toggleNeverSuspend)
   onClick(ui.suspendNow, suspendCurrentTab)
+  onClick(ui.suspendWindow, suspendOtherTabs)
 
   ui.timeoutSelect.addEventListener('change', () => {
     run(() => saveSettings({ timeoutMs: Number(ui.timeoutSelect.value) }))
@@ -324,7 +369,14 @@ async function init(): Promise<void> {
   const keptAwake =
     tab?.id === undefined ? false : await keepAwakeStore.isKeptAwake(tab.id)
 
-  state = { settings, tab, keptAwake, view: 'main', notice: null }
+  state = {
+    settings,
+    tab,
+    keptAwake,
+    view: 'main',
+    notice: null,
+    windowSuspended: null
+  }
   bindEvents()
   render()
 

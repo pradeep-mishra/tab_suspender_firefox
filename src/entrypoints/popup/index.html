@@ -102,6 +102,17 @@
           ></h2>
           <div>
             <div class="row">
+              <span id="other-tabs-label" data-i18n="otherTabs"></span>
+              <button
+                id="suspend-window"
+                type="button"
+                class="btn"
+                aria-describedby="other-tabs-label"
+              >
+                <span data-i18n="suspend"></span>
+              </button>
+            </div>
+            <div class="row">
               <label for="timeout-select" data-i18n="suspendAfter"></label>
               <select
                 id="timeout-select"
@@ -126,6 +137,16 @@
                 role="switch"
                 class="switch"
                 aria-labelledby="skip-audible-label"
+              ></button>
+            </div>
+            <div class="row">
+              <span id="show-badge-label" data-i18n="showBadge"></span>
+              <button
+                id="show-badge-switch"
+                type="button"
+                role="switch"
+                class="switch"
+                aria-labelledby="show-badge-label"
               ></button>
             </div>
           </div>
@@ -201,7 +222,7 @@
         <input
           id="whitelist-input"
           type="text"
-          maxlength="253"
+          maxlength="2048"
           class="field min-w-0 flex-1"
           autocomplete="off"
           spellcheck="false"

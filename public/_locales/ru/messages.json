@@ -78,7 +78,7 @@
     }
   },
   "whitelistHint": {
-    "message": "Сайты из списка никогда не выгружаются. *.example.com включает поддомены."
+    "message": "Никогда не выгружаются. *.example.com — с поддоменами, example.com/docs — раздел, * — что угодно, file:///* — локальные файлы."
   },
   "whitelistEmpty": {
     "message": "Сайтов пока нет. Добавьте сайт выше или включите «Никогда не выгружать» на вкладке."
@@ -179,5 +179,34 @@
   },
   "timeout_7d": {
     "message": "7 дней"
+  },
+  "statusSharing": {
+    "message": "Использует камеру, микрофон или экран. Пропускается, пока это так."
+  },
+  "showBadge": {
+    "message": "Показывать число выгруженных на значке"
+  },
+  "otherTabs": {
+    "message": "Другие вкладки в этом окне"
+  },
+  "suspend": {
+    "message": "Выгрузить"
+  },
+  "tabsSuspendedCount": {
+    "message": "Выгружено вкладок: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "cmdSuspendTab": {
+    "message": "Выгрузить текущую вкладку"
+  },
+  "cmdToggleKeepAwake": {
+    "message": "Не выгружать текущую вкладку (вкл./выкл.)"
+  },
+  "cmdSuspendWindow": {
+    "message": "Выгрузить другие вкладки в этом окне"
   }
 }

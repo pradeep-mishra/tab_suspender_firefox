@@ -78,7 +78,7 @@
     }
   },
   "whitelistHint": {
-    "message": "Los sitios de esta lista nunca se suspenden. Usa *.example.com para incluir subdominios."
+    "message": "Nunca se suspenden. *.example.com añade subdominios, example.com/docs una sección, * coincide con todo, file:///* archivos locales."
   },
   "whitelistEmpty": {
     "message": "Aún no hay sitios. Añade uno arriba o activa \"No suspender nunca\" desde una pestaña."
@@ -179,5 +179,34 @@
   },
   "timeout_7d": {
     "message": "7 días"
+  },
+  "statusSharing": {
+    "message": "Usa tu cámara, micrófono o pantalla. Se omite mientras lo haga."
+  },
+  "showBadge": {
+    "message": "Mostrar el número de suspendidas en el icono"
+  },
+  "otherTabs": {
+    "message": "Otras pestañas de esta ventana"
+  },
+  "suspend": {
+    "message": "Suspender"
+  },
+  "tabsSuspendedCount": {
+    "message": "Pestañas suspendidas: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "cmdSuspendTab": {
+    "message": "Suspender la pestaña actual"
+  },
+  "cmdToggleKeepAwake": {
+    "message": "Mantener activa la pestaña actual (sí/no)"
+  },
+  "cmdSuspendWindow": {
+    "message": "Suspender las demás pestañas de esta ventana"
   }
 }

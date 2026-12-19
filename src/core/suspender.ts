@@ -10,11 +10,27 @@ export interface TabSnapshot {
   readonly audible?: boolean | undefined
   readonly url?: string | undefined
   readonly lastAccessed?: number | undefined
+  /** When the tab last stopped playing audio, if we saw it happen. */
+  readonly lastAudible?: number | undefined
+  /** Firefox only: camera, microphone or screen in use by the page. */
+  readonly sharingState?: SharingState | undefined
+}
+
+export interface SharingState {
+  readonly camera?: boolean | undefined
+  readonly microphone?: boolean | undefined
+  readonly screen?: string | undefined
 }
 
 /** Why a tab is not eligible for suspension, in display priority order. */
 export type Protection =
-  'paused' | 'restricted' | 'keepAwake' | 'whitelisted' | 'pinned' | 'audible'
+  | 'paused'
+  | 'restricted'
+  | 'keepAwake'
+  | 'whitelisted'
+  | 'sharing'
+  | 'pinned'
+  | 'audible'
 
 const SUSPENDABLE_PROTOCOLS = new Set(['http:', 'https:', 'file:'])
 const WEB_PROTOCOLS = new Set(['http:', 'https:'])
@@ -50,13 +66,18 @@ export function getProtection(
   if (!settings.enabled) return 'paused'
   if (!isSuspendableUrl(tab.url)) return 'restricted'
   if (keptAwake) return 'keepAwake'
-  const hostname = getWebHostname(tab.url)
-  if (hostname && findMatchingPattern(hostname, settings.whitelist)) {
+  if (findMatchingPattern(tab.url, settings.whitelist)) {
     return 'whitelisted'
   }
+  // Discarding would drop a call or a screen share, even a muted one.
+  if (isSharing(tab.sharingState)) return 'sharing'
   if (settings.skipPinned && tab.pinned) return 'pinned'
   if (settings.skipAudible && tab.audible) return 'audible'
   return null
+}
+
+function isSharing(state: SharingState | undefined): boolean {
+  return Boolean(state && (state.camera || state.microphone || state.screen))
 }
 
 /**
@@ -71,8 +92,32 @@ export function isDueForSuspension(
   if (tab.active || tab.discarded || tab.lastAccessed === undefined) {
     return false
   }
-  if (now - tab.lastAccessed < settings.timeoutMs) return false
+  // With "skip audio" on, a tab that just stopped playing (a paused video,
+  // often in picture-in-picture) gets a fresh timeout from that moment.
+  const lastAudible = settings.skipAudible ? (tab.lastAudible ?? 0) : 0
+  const idleSince = Math.max(tab.lastAccessed, lastAudible)
+  if (now - idleSince < settings.timeoutMs) return false
   return getProtection(tab, settings, false) === null
+}
+
+/**
+ * Tabs that "Suspend other tabs" should discard: every loaded background tab
+ * no rule protects. The timeout does not apply; callers handle pause.
+ */
+export function pickTabsToSuspendNow(
+  windowTabs: readonly TabSnapshot[],
+  settings: Settings,
+  keptAwake: ReadonlySet<number>
+): number[] {
+  const active = { ...settings, enabled: true }
+  return windowTabs.flatMap((tab) =>
+    tab.id === undefined ||
+    tab.active ||
+    tab.discarded ||
+    getProtection(tab, active, keptAwake.has(tab.id)) !== null
+      ? []
+      : [tab.id]
+  )
 }
 
 /**

@@ -78,7 +78,7 @@
     }
   },
   "whitelistHint": {
-    "message": "यहाँ की साइटें कभी निलंबित नहीं होतीं। सबडोमेन शामिल करने के लिए *.example.com लिखें।"
+    "message": "कभी निलंबित नहीं होते। *.example.com सबडोमेन जोड़ता है, example.com/docs एक हिस्सा, * कुछ भी, file:///* स्थानीय फ़ाइलें।"
   },
   "whitelistEmpty": {
     "message": "अभी कोई साइट नहीं। ऊपर जोड़ें, या किसी टैब से \"कभी निलंबित न करें\" चालू करें।"
@@ -179,5 +179,34 @@
   },
   "timeout_7d": {
     "message": "7 दिन"
+  },
+  "statusSharing": {
+    "message": "आपका कैमरा, माइक्रोफ़ोन या स्क्रीन इस्तेमाल कर रहा है। तब तक छोड़ा गया।"
+  },
+  "showBadge": {
+    "message": "आइकन पर निलंबित टैब की संख्या दिखाएँ"
+  },
+  "otherTabs": {
+    "message": "इस विंडो के अन्य टैब"
+  },
+  "suspend": {
+    "message": "निलंबित करें"
+  },
+  "tabsSuspendedCount": {
+    "message": "निलंबित टैब: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "cmdSuspendTab": {
+    "message": "वर्तमान टैब निलंबित करें"
+  },
+  "cmdToggleKeepAwake": {
+    "message": "वर्तमान टैब को सक्रिय रखें (चालू/बंद)"
+  },
+  "cmdSuspendWindow": {
+    "message": "इस विंडो के अन्य टैब निलंबित करें"
   }
 }

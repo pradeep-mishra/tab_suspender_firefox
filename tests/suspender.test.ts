@@ -5,6 +5,7 @@ import {
   getProtection,
   getWebHostname,
   isDueForSuspension,
+  pickTabsToSuspendNow,
   pickTabToActivate,
   type TabSnapshot
 } from '@/core/suspender'
@@ -32,6 +33,15 @@ describe('getProtection', () => {
     ['chrome page', { url: 'chrome://settings' }, {}, false, 'restricted'],
     ['kept awake', {}, {}, true, 'keepAwake'],
     ['whitelisted', {}, { whitelist: ['*.example.com'] }, false, 'whitelisted'],
+    ['on a call', { sharingState: { microphone: true } }, {}, false, 'sharing'],
+    ['camera on', { sharingState: { camera: true } }, {}, false, 'sharing'],
+    [
+      'sharing screen',
+      { sharingState: { screen: 'Screen' } },
+      {},
+      false,
+      'sharing'
+    ],
     ['pinned', { pinned: true }, {}, false, 'pinned'],
     ['audible', { audible: true }, {}, false, 'audible']
   ])('%s', (_name, tab, overrides, keptAwake, expected) => {
@@ -48,6 +58,24 @@ describe('getProtection', () => {
     const tab = { ...idleTab, pinned: true, audible: true }
     const off = { ...settings, skipPinned: false, skipAudible: false }
     expect(getProtection(tab, off, false)).toBeNull()
+  })
+
+  it('protects a call even when skipping audio is off and it is silent', () => {
+    const tab = {
+      ...idleTab,
+      sharingState: { microphone: true, camera: false }
+    }
+    const off = { ...settings, skipAudible: false }
+    expect(getProtection(tab, off, false)).toBe('sharing')
+    expect(isDueForSuspension(tab, off, NOW)).toBe(false)
+  })
+
+  it('treats an idle sharingState as not sharing', () => {
+    const tab = {
+      ...idleTab,
+      sharingState: { camera: false, microphone: false, screen: undefined }
+    }
+    expect(getProtection(tab, settings, false)).toBeNull()
   })
 })
 
@@ -119,5 +147,43 @@ describe('describeStatus', () => {
       tone: 'ok'
     })
     expect(describeStatus(null, null).message).toBe('statusWillSuspend')
+  })
+})
+
+describe('pickTabsToSuspendNow', () => {
+  const t = (id: number, extra: Partial<TabSnapshot> = {}): TabSnapshot => ({
+    id,
+    active: false,
+    discarded: false,
+    pinned: false,
+    audible: false,
+    url: `https://site${id}.com/`,
+    lastAccessed: NOW,
+    ...extra
+  })
+  const settings: Settings = {
+    ...DEFAULT_SETTINGS,
+    enabled: false,
+    whitelist: ['site5.com']
+  }
+
+  it('picks loaded background tabs, ignoring the timeout', () => {
+    expect(pickTabsToSuspendNow([t(1), t(2)], settings, new Set())).toEqual([
+      1, 2
+    ])
+  })
+
+  it('skips the active, discarded, protected and browser tabs', () => {
+    const tabs = [
+      t(1, { active: true }),
+      t(2, { discarded: true }),
+      t(3, { pinned: true }),
+      t(4, { audible: true }),
+      t(5),
+      t(6),
+      t(7, { url: 'about:config' }),
+      t(8)
+    ]
+    expect(pickTabsToSuspendNow(tabs, settings, new Set([6]))).toEqual([8])
   })
 })

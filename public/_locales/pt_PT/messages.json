@@ -1,0 +1,212 @@
+{
+  "appTitle": {
+    "message": "New Tab Suspender"
+  },
+  "appDescription": {
+    "message": "Suspende separadores inativos com a API nativa de descarte do navegador para poupar memória."
+  },
+  "on": {
+    "message": "Ligado"
+  },
+  "off": {
+    "message": "Desligado"
+  },
+  "toggleApp": {
+    "message": "Suspender separadores inativos"
+  },
+  "thisTab": {
+    "message": "Este separador"
+  },
+  "allTabs": {
+    "message": "Todos os separadores"
+  },
+  "suspendNow": {
+    "message": "Suspender agora"
+  },
+  "keepAwake": {
+    "message": "Manter este separador ativo"
+  },
+  "neverSuspendHost": {
+    "message": "Nunca suspender $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "suspendAfter": {
+    "message": "Suspender após"
+  },
+  "skipPinned": {
+    "message": "Ignorar separadores afixados"
+  },
+  "skipAudible": {
+    "message": "Ignorar separadores a reproduzir áudio"
+  },
+  "whitelist": {
+    "message": "Lista de permissões"
+  },
+  "siteCountOne": {
+    "message": "1 site"
+  },
+  "siteCountMany": {
+    "message": "$COUNT$ sites",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "back": {
+    "message": "Voltar"
+  },
+  "whitelistInputLabel": {
+    "message": "Pesquisar ou adicionar um site"
+  },
+  "whitelistPlaceholder": {
+    "message": "Pesquise ou adicione, p. ex. *.google.com"
+  },
+  "add": {
+    "message": "Adicionar"
+  },
+  "removeHost": {
+    "message": "Remover $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "whitelistHint": {
+    "message": "Nunca são suspensos. *.exemplo.com inclui subdomínios, exemplo.com/docs uma secção, * corresponde a tudo, file:///* ficheiros locais."
+  },
+  "whitelistEmpty": {
+    "message": "Ainda não há sites. Adicione um acima ou ative \"Nunca suspender\" num separador."
+  },
+  "whitelistNoMatch": {
+    "message": "Nenhum site encontrado."
+  },
+  "whitelistNoMatchAdd": {
+    "message": "Sem resultados. Prima Adicionar para incluir $HOST$ na lista.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusPaused": {
+    "message": "Em pausa. Nenhum separador será suspenso."
+  },
+  "statusRestricted": {
+    "message": "As páginas do navegador não podem ser suspensas."
+  },
+  "statusKeepAwake": {
+    "message": "Mantido ativo. Este separador não será suspenso."
+  },
+  "statusWhitelisted": {
+    "message": "Na lista de permissões. Este site não será suspenso."
+  },
+  "statusPinned": {
+    "message": "Separador afixado. Ignorado."
+  },
+  "statusAudible": {
+    "message": "A reproduzir áudio. Ignorado enquanto reproduz."
+  },
+  "statusWillSuspend": {
+    "message": "Será suspenso $TIME$ depois de o deixar.",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusSuspending": {
+    "message": "A suspender. A mudar para o último separador..."
+  },
+  "statusOnlyTab": {
+    "message": "Único separador nesta janela. Abra primeiro outro separador."
+  },
+  "statusSuspendFailed": {
+    "message": "Não foi possível suspender este separador."
+  },
+  "timeout_30s": {
+    "message": "30 segundos"
+  },
+  "timeout_1m": {
+    "message": "1 minuto"
+  },
+  "timeout_2m": {
+    "message": "2 minutos"
+  },
+  "timeout_3m": {
+    "message": "3 minutos"
+  },
+  "timeout_5m": {
+    "message": "5 minutos"
+  },
+  "timeout_10m": {
+    "message": "10 minutos"
+  },
+  "timeout_15m": {
+    "message": "15 minutos"
+  },
+  "timeout_20m": {
+    "message": "20 minutos"
+  },
+  "timeout_30m": {
+    "message": "30 minutos"
+  },
+  "timeout_1h": {
+    "message": "1 hora"
+  },
+  "timeout_2h": {
+    "message": "2 horas"
+  },
+  "timeout_5h": {
+    "message": "5 horas"
+  },
+  "timeout_8h": {
+    "message": "8 horas"
+  },
+  "timeout_12h": {
+    "message": "12 horas"
+  },
+  "timeout_1d": {
+    "message": "1 dia"
+  },
+  "timeout_3d": {
+    "message": "3 dias"
+  },
+  "timeout_7d": {
+    "message": "7 dias"
+  },
+  "statusSharing": {
+    "message": "A usar a câmara, o microfone ou o ecrã. Ignorado enquanto isso."
+  },
+  "showBadge": {
+    "message": "Mostrar o número de separadores suspensos no ícone"
+  },
+  "otherTabs": {
+    "message": "Outros separadores desta janela"
+  },
+  "suspend": {
+    "message": "Suspender"
+  },
+  "tabsSuspendedCount": {
+    "message": "Separadores suspensos: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "cmdSuspendTab": {
+    "message": "Suspender o separador atual"
+  },
+  "cmdToggleKeepAwake": {
+    "message": "Manter o separador atual ativo (liga/desliga)"
+  },
+  "cmdSuspendWindow": {
+    "message": "Suspender os outros separadores desta janela"
+  }
+}
